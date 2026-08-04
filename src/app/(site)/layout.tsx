@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { DecorGrid } from "@/components/decor-grid";
 import "./marketing.css";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="site-shell">
+    <div className="site-shell night">
+      <DecorGrid fixed />
+
       <div className="site-nav">
         <div className="in">
           <Link href="/" className="mark" style={{ textDecoration: "none" }}>

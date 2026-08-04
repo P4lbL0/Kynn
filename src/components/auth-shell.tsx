@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DecorGrid } from "@/components/decor-grid";
 
 /**
  * Décor commun aux écrans d'authentification.
@@ -17,15 +18,8 @@ export function AuthShell({
   footer?: React.ReactNode;
 }) {
   return (
-    <div className="auth-wrap">
-      <div className="auth-grid" aria-hidden="true">
-        <i className="h" style={{ top: "20%", animationDelay: ".10s" }} />
-        <i className="h" style={{ top: "50%", animationDelay: ".22s" }} />
-        <i className="h" style={{ top: "80%", animationDelay: ".34s" }} />
-        <i className="v" style={{ left: "22%", animationDelay: ".46s" }} />
-        <i className="v" style={{ left: "50%", animationDelay: ".58s" }} />
-        <i className="v" style={{ left: "78%", animationDelay: ".70s" }} />
-      </div>
+    <div className="auth-wrap night">
+      <DecorGrid />
 
       <div className="auth-card">
         <Link href="/" className="mark" style={{ marginBottom: 26, textDecoration: "none" }}>

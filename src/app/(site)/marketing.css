@@ -1,50 +1,8 @@
 /* Styles des pages publiques. La coquille applicative n'en charge rien. */
 
-/* ============================================================================
-   Le site public est toujours sombre, quel que soit le thème du système : c'est
-   une vitrine, pas l'application. Les jetons sont donc redéfinis ici et nulle
-   part ailleurs — la coquille applicative garde les siens.
-   ============================================================================ */
-.site-shell {
-  color-scheme: dark;
-  position: relative;
-  isolation: isolate;
-  min-height: 100dvh;
-
-  --page: #0e1615;
-  --surface: rgba(234, 240, 238, 0.045);
-  --surface-2: rgba(234, 240, 238, 0.075);
-  --ink: #eef3f1;
-  --ink-2: #a9b5b2;
-  --ink-3: #78847f;
-  --hairline: rgba(238, 243, 241, 0.16);
-  --hairline-2: rgba(238, 243, 241, 0.08);
-  --danger: #e3705c;
-  --warn: #d8a54a;
-
-  --accent: var(--accent-d);
-  --accent-ink: var(--accent-ink-d);
-  --accent-wash: var(--accent-wash-d);
-  --on-accent: var(--on-accent-d);
-
-  --glass-bg: rgba(18, 27, 26, 0.62);
-  --glass-line: rgba(238, 243, 241, 0.12);
-
-  background: var(--page);
-  color: var(--ink);
-}
-
-/* Deux halos très doux : sans eux, le verre n'aurait rien à flouter. */
-.site-shell::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(760px 520px at 78% -6%, color-mix(in oklab, var(--accent) 20%, transparent), transparent 68%),
-    radial-gradient(620px 460px at 4% 34%, rgba(120, 190, 255, 0.07), transparent 70%);
-}
+/* Fond sombre, halos et grille viennent de .night, dans globals.css : la vitrine
+   et les écrans d'authentification partagent exactement la même coquille. */
+.site-shell { min-height: 100dvh; }
 
 .site-nav {
   position: sticky; top: 0; z-index: 50;
