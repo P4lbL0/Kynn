@@ -3,7 +3,7 @@ import "./marketing.css";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div className="site-shell">
       <div className="site-nav">
         <div className="in">
           <Link href="/" className="mark" style={{ textDecoration: "none" }}>
@@ -89,10 +89,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
 
           <div className="legal">
             <span>Kynn · hébergé en Irlande, Union européenne</span>
-            <span>Fondateur Angelos · co-fondatrice Néphélie</span>
+            <span>Fondateur Angelos · co-fondatrice Nèphèli</span>
           </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

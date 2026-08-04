@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroPhones } from "./hero-phones";
 
 export const metadata = {
   title: "Kynn — La corvée tourne, l'équité aussi",
@@ -26,25 +27,29 @@ export default function LandingPage() {
   return (
     <div className="site-wrap">
       <header className="site-hero">
-        <div className="eyebrow">Conçu pour les familles nombreuses</div>
-        <h1>La corvée tourne. L&apos;équité aussi.</h1>
-        <p className="lede">
-          Kynn répartit les tâches entre tous les membres du foyer, tient le calendrier commun, et
-          surtout : garde le compte de qui a couvert pour qui. Quand un enfant saute son tour,
-          quelqu&apos;un le remplace, encaisse une prime, et récupère son tour plus tard.
-          Automatiquement.
-        </p>
-        <div className="row">
-          <Link href="/inscription" className="cta">
-            Créer un foyer
-          </Link>
-          <Link href="/#mecanisme" className="cta ghost">
-            Voir le mécanisme
-          </Link>
+        <div className="hero-copy">
+          <div className="eyebrow">Conçu pour les familles nombreuses</div>
+          <h1>La corvée tourne. L&apos;équité aussi.</h1>
+          <p className="lede">
+            Kynn répartit les tâches entre tous les membres du foyer, tient le calendrier commun, et
+            surtout : garde le compte de qui a couvert pour qui. Quand un enfant saute son tour,
+            quelqu&apos;un le remplace, encaisse une prime, et récupère son tour plus tard.
+            Automatiquement.
+          </p>
+          <div className="row">
+            <Link href="/inscription" className="cta">
+              Créer un foyer
+            </Link>
+            <Link href="/#mecanisme" className="cta ghost">
+              Voir le mécanisme
+            </Link>
+          </div>
+          <p className="fine">
+            Gratuit pour commencer. Aucune carte bancaire. Données hébergées en Europe.
+          </p>
         </div>
-        <p className="fine">
-          Gratuit pour commencer. Aucune carte bancaire. Données hébergées en Europe.
-        </p>
+
+        <HeroPhones />
       </header>
 
       <section className="site-section" id="mecanisme">

@@ -3,7 +3,7 @@
 Application de gestion des tâches, du calendrier et du budget pour familles nombreuses.
 
 - Architecture complète et modèle de données : [ARCHITECTURE.md](ARCHITECTURE.md)
-- Fondateur Angelos · co-fondatrice Néphélie
+- Fondateur Angelos · co-fondatrice Nèphèli
 
 ## Démarrer
 
