@@ -5,17 +5,38 @@ const PROTECTED = ["/aujourdhui", "/calendrier", "/boutique", "/moi", "/admin", 
 
 /**
  * Rafraîchit la session à chaque requête et bloque l'accès aux routes de
- * l'application sans session. Défense en profondeur : les policies RLS
- * restent la vraie barrière, le middleware évite seulement un aller-retour
- * inutile et une page vide.
+ * l'application sans session. Défense en profondeur : les policies RLS restent
+ * la vraie barrière, le middleware évite seulement un aller-retour inutile.
+ *
+ * Le middleware s'exécute sur TOUTES les requêtes : une exception ici met le
+ * site entier hors service, page d'accueil comprise. Il ne doit donc jamais
+ * lever. Configuration absente ou Supabase injoignable : on laisse passer le
+ * public et on renvoie les routes protégées vers la connexion, où l'erreur
+ * sera visible et explicable.
  */
 export async function middleware(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const needsAuth = PROTECTED.some((p) => path === p || path.startsWith(p + "/"));
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!url || !key) {
+    // Les variables NEXT_PUBLIC_* sont figées à la compilation : si elles ont été
+    // ajoutées après le build, il faut redéployer. /api/sante le diagnostique.
+    if (needsAuth) {
+      const to = request.nextUrl.clone();
+      to.pathname = "/connexion";
+      to.searchParams.set("erreur", "configuration");
+      return NextResponse.redirect(to);
+    }
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+  try {
+    const supabase = createServerClient(url, key, {
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -28,26 +49,33 @@ export async function middleware(request: NextRequest) {
           );
         },
       },
-    },
-  );
+    });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  const path = request.nextUrl.pathname;
-  const needsAuth = PROTECTED.some((p) => path === p || path.startsWith(p + "/"));
-
-  if (needsAuth && !user) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/connexion";
-    url.searchParams.set("suite", path);
-    return NextResponse.redirect(url);
+    if (needsAuth && !user) {
+      const to = request.nextUrl.clone();
+      to.pathname = "/connexion";
+      to.searchParams.set("suite", path);
+      return NextResponse.redirect(to);
+    }
+  } catch (e) {
+    console.error("[middleware] session non vérifiable", e);
+    if (needsAuth) {
+      const to = request.nextUrl.clone();
+      to.pathname = "/connexion";
+      to.searchParams.set("erreur", "session");
+      return NextResponse.redirect(to);
+    }
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|.*\\.png$).*)"],
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|.*\\.png$).*)",
+  ],
 };

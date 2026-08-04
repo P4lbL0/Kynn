@@ -6,12 +6,18 @@ import { AuthShell } from "@/components/auth-shell";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { signIn, type ActionState } from "../actions";
 
+const ERREURS: Record<string, string> = {
+  configuration:
+    "L'application n'est pas configurée sur ce déploiement. Les variables d'environnement Supabase sont absentes ou n'ont pas été prises en compte : elles sont figées à la compilation, un redéploiement est nécessaire après les avoir ajoutées.",
+  session: "Impossible de vérifier votre session. Réessayez dans un instant.",
+};
+
 export default function ConnexionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ suite?: string }>;
+  searchParams: Promise<{ suite?: string; erreur?: string }>;
 }) {
-  const { suite } = use(searchParams);
+  const { suite, erreur } = use(searchParams);
   const [state, action] = useActionState<ActionState, FormData>(signIn, {});
 
   return (
@@ -27,7 +33,7 @@ export default function ConnexionPage({
       }
     >
       <form action={action}>
-        <FormMessage error={state.error} />
+        <FormMessage error={state.error ?? (erreur ? ERREURS[erreur] : undefined)} />
         <input type="hidden" name="suite" value={suite ?? ""} />
 
         <div className="field">
