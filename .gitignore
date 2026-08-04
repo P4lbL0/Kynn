@@ -1,0 +1,39 @@
+# Secrets — ne JAMAIS versionner
+.env
+.env.local
+.env*.local
+.env.production
+*.pem
+
+# Node
+node_modules/
+.pnpm-store/
+npm-debug.log*
+yarn-error.log*
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+.vercel/
+*.tsbuildinfo
+
+# Supabase
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

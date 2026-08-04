@@ -1,0 +1,409 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   Kynn — jetons de design.
+   Le fond est monochrome, l'accent est unique et choisi par le foyer.
+   Le verre est réservé aux surfaces flottantes : barre d'onglets, en-tête,
+   feuilles. Jamais sur du contenu. Voir ARCHITECTURE.md §10.
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  --page: #eff2f1;
+  --surface: #ffffff;
+  --surface-2: #f5f8f7;
+  --frame: #c9d1cf;
+
+  --ink: #0a100f;
+  --ink-2: #444f4d;
+  --ink-3: #78837f;
+  --hairline: rgba(10, 16, 15, 0.11);
+  --hairline-2: rgba(10, 16, 15, 0.055);
+
+  --danger: #b4402f;
+  --warn: #9a6b12;
+
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-line: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 18px 44px rgba(10, 16, 15, 0.16), 0 2px 8px rgba(10, 16, 15, 0.06);
+
+  /* Repli si le foyer n'a pas encore de couleur : jade. accentCssVars() écrase. */
+  --accent-l: #0b9a88;
+  --accent-ink-l: #067567;
+  --accent-wash-l: rgba(11, 154, 136, 0.1);
+  --on-accent-l: #ffffff;
+  --accent-d: #3ed8c0;
+  --accent-ink-d: #7cebd9;
+  --accent-wash-d: rgba(62, 216, 192, 0.14);
+  --on-accent-d: #04211d;
+
+  --accent: var(--accent-l);
+  --accent-ink: var(--accent-ink-l);
+  --accent-wash: var(--accent-wash-l);
+  --on-accent: var(--on-accent-l);
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", ui-serif, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI",
+    system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 26px;
+  --r-xl: 34px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #070d0c;
+    --surface: #101817;
+    --surface-2: #16201e;
+    --frame: #1c2625;
+    --ink: #eaf0ee;
+    --ink-2: #a3afac;
+    --ink-3: #6e7b78;
+    --hairline: rgba(234, 240, 238, 0.14);
+    --hairline-2: rgba(234, 240, 238, 0.07);
+    --danger: #e3705c;
+    --warn: #d8a54a;
+    --glass-bg: rgba(20, 29, 28, 0.66);
+    --glass-line: rgba(234, 240, 238, 0.14);
+    --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+
+    --accent: var(--accent-d);
+    --accent-ink: var(--accent-ink-d);
+    --accent-wash: var(--accent-wash-d);
+    --on-accent: var(--on-accent-d);
+  }
+}
+
+/* ============================================================ BASE */
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+.eyebrow {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  font-weight: 650;
+}
+
+/* ============================================================ COQUILLE APP */
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.app-head {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 14px 20px 12px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid var(--hairline-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: max(14px, env(safe-area-inset-top));
+}
+.app-head .title { font-size: 15px; font-weight: 650; letter-spacing: -0.012em; }
+.app-head .sub {
+  font-size: 10.5px; color: var(--ink-3);
+  text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600;
+}
+
+.who { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 11.5px; font-weight: 700;
+  background: var(--accent-wash); color: var(--accent-ink);
+  border: 1px solid var(--hairline);
+}
+
+.app-main {
+  flex: 1;
+  padding: 20px 16px calc(112px + env(safe-area-inset-bottom));
+}
+
+/* ------------------------- Barre d'onglets, en verre ------------------------- */
+.tabbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 40;
+  width: min(608px, calc(100% - 20px));
+  display: flex; align-items: center; justify-content: space-around; gap: 2px;
+  padding: 9px 8px 11px;
+  border-radius: var(--r-lg);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+.tab {
+  display: flex; align-items: center; gap: 8px;
+  background: transparent; border: 0; cursor: pointer;
+  padding: 8px 10px; border-radius: 12px;
+  color: var(--ink-3); font-family: inherit; text-decoration: none;
+  min-height: 44px;
+  transition: color 0.22s ease;
+}
+.tab svg { width: 22px; height: 22px; flex: none; }
+.tab .lab {
+  font-size: 13px; font-weight: 700; letter-spacing: -0.01em;
+  max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+  border-bottom: 2px solid transparent; padding-bottom: 1px;
+  transition: max-width 0.34s cubic-bezier(0.22, 0.9, 0.3, 1), opacity 0.2s ease, border-color 0.22s;
+}
+.tab[aria-current="page"] { color: var(--accent); }
+.tab[aria-current="page"] .lab { max-width: 120px; opacity: 1; border-bottom-color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .tab .lab { transition: none; } }
+
+/* ============================================================ BLOCS */
+.hero-num { display: flex; align-items: baseline; gap: 12px; margin: 4px 0 2px; }
+.hero-num .n {
+  font-size: 76px; line-height: 0.88; font-weight: 200; letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.hero-num .lbl { font-size: 14px; color: var(--ink-2); max-width: 9ch; line-height: 1.25; }
+
+.group-label {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--ink-3); font-weight: 650; margin: 26px 0 10px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--hairline-2);
+  border-radius: var(--r-md);
+  padding: 14px 15px;
+}
+.stack { display: flex; flex-direction: column; gap: 9px; }
+
+/* ------------------------- Rangée de tâche ------------------------- */
+.task {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 13px; align-items: center;
+  background: var(--surface); border: 1px solid var(--hairline-2);
+  border-radius: var(--r-md); padding: 13px 14px;
+  transition: border-color 0.2s;
+}
+.task:hover { border-color: var(--hairline); }
+.task .t { font-size: 15px; font-weight: 550; letter-spacing: -0.008em; }
+.task .m {
+  font-size: 12px; color: var(--ink-3);
+  display: flex; align-items: center; gap: 7px; margin-top: 2px; flex-wrap: wrap;
+}
+.task .m svg { width: 13px; height: 13px; flex: none; }
+.task.done .t { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+.tick {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1.5px solid var(--hairline); background: transparent;
+  display: grid; place-items: center; cursor: pointer; padding: 0;
+  color: transparent; transition: 0.18s; flex: none;
+}
+.tick:hover:not(:disabled) { border-color: var(--accent); }
+.tick[data-state="done"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tick[data-state="waiting"] { border-color: var(--warn); color: var(--warn); border-style: dashed; }
+.tick:disabled { cursor: default; }
+
+.pts { font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.pts.earned { color: var(--accent-ink); }
+
+/* ------------------------- Substitution : seule zone teintée ------------------------- */
+.subst {
+  border-radius: var(--r-md); padding: 13px 14px;
+  background: var(--accent-wash);
+  border: 1px solid color-mix(in oklab, var(--accent) 26%, transparent);
+}
+.subst .h { font-size: 13px; font-weight: 650; color: var(--accent-ink); letter-spacing: -0.005em; }
+.subst .b { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.45; }
+
+/* ------------------------- Pastilles ------------------------- */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 999px;
+  border: 1px solid var(--hairline); color: var(--ink-3);
+}
+.chip svg { width: 11px; height: 11px; }
+.chip.acc {
+  color: var(--accent-ink);
+  border-color: color-mix(in oklab, var(--accent) 40%, transparent);
+  background: var(--accent-wash);
+}
+.chip.warn { color: var(--warn); border-color: color-mix(in oklab, var(--warn) 40%, transparent); }
+.chip.danger { color: var(--danger); border-color: color-mix(in oklab, var(--danger) 40%, transparent); }
+
+/* ------------------------- Boutons ------------------------- */
+.btn {
+  font-family: inherit; font-size: 14px; font-weight: 620;
+  padding: 11px 18px; border-radius: 12px; min-height: 44px;
+  cursor: pointer; border: 1px solid var(--hairline);
+  background: transparent; color: var(--ink);
+  transition: filter 0.18s, background 0.18s, border-color 0.18s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  text-decoration: none;
+}
+.btn:hover:not(:disabled) { background: var(--surface); }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.pri:hover:not(:disabled) { filter: brightness(1.07); background: var(--accent); }
+.btn.ink { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ------------------------- Formulaires ------------------------- */
+.field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+.field label { font-size: 12.5px; font-weight: 620; color: var(--ink-2); }
+.field .hint { font-size: 12px; color: var(--ink-3); }
+.input {
+  width: 100%; font-family: inherit; font-size: 16px;
+  padding: 12px 14px; border-radius: 12px; min-height: 46px;
+  border: 1px solid var(--hairline); background: var(--surface); color: var(--ink);
+}
+.input::placeholder { color: var(--ink-3); }
+select.input { appearance: none; }
+
+.form-error {
+  font-size: 13px; color: var(--danger);
+  border: 1px solid color-mix(in oklab, var(--danger) 36%, transparent);
+  background: color-mix(in oklab, var(--danger) 8%, transparent);
+  border-radius: 12px; padding: 10px 13px; margin-bottom: 16px;
+}
+.form-ok {
+  font-size: 13px; color: var(--accent-ink);
+  border: 1px solid color-mix(in oklab, var(--accent) 36%, transparent);
+  background: var(--accent-wash);
+  border-radius: 12px; padding: 10px 13px; margin-bottom: 16px;
+}
+
+.consent {
+  display: grid; grid-template-columns: 18px 1fr; gap: 11px;
+  margin: 20px 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; align-items: start;
+}
+.consent input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--accent); }
+
+/* ------------------------- Divers ------------------------- */
+.meter { height: 4px; border-radius: 4px; background: var(--hairline-2); overflow: hidden; margin-top: 10px; }
+.meter i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+
+.row-between { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+
+.led {
+  display: grid; grid-template-columns: 1fr auto; gap: 10px;
+  padding: 11px 0; border-bottom: 1px solid var(--hairline-2); font-size: 13.5px;
+}
+.led:last-child { border-bottom: 0; }
+.led .s { font-size: 11.5px; color: var(--ink-3); }
+.led .v { font-variant-numeric: tabular-nums; font-weight: 650; }
+.led .v.pos { color: var(--accent-ink); }
+
+.empty {
+  text-align: center; padding: 44px 20px; color: var(--ink-3); font-size: 14px; line-height: 1.6;
+}
+
+.rot { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.rot span {
+  flex: 1; min-width: 74px; text-align: center; font-size: 12px; font-weight: 620;
+  padding: 8px 4px; border-radius: 9px; border: 1px solid var(--hairline-2); color: var(--ink-3);
+}
+.rot span.now { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.rot span.owe { border-color: color-mix(in oklab, var(--warn) 45%, transparent); color: var(--warn); }
+
+/* ------------------------- Auth ------------------------- */
+.auth-wrap {
+  min-height: 100dvh; display: grid; place-items: center; padding: 32px 20px;
+  position: relative; overflow: hidden;
+}
+.auth-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0.85; }
+.auth-grid i { position: absolute; background: var(--hairline); }
+.auth-grid .h { left: 0; right: 0; height: 1px; transform: scaleX(0); transform-origin: 50% 50%;
+  animation: drawX 1.1s cubic-bezier(0.22, 0.61, 0.36, 1) forwards; }
+.auth-grid .v { top: 0; bottom: 0; width: 1px; transform: scaleY(0); transform-origin: 50% 0;
+  animation: drawY 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards; }
+@keyframes drawX { to { transform: scaleX(1); } }
+@keyframes drawY { to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .auth-grid i { animation: none; transform: none; } }
+
+.auth-card {
+  position: relative; width: 100%; max-width: 420px;
+  border-radius: 22px; border: 1px solid var(--glass-line);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  backdrop-filter: blur(26px) saturate(190%);
+  padding: 30px 26px 26px;
+  box-shadow: var(--glass-shadow);
+}
+.auth-card h1 { font-family: var(--serif); font-weight: 400; font-size: 28px; letter-spacing: -0.022em; margin: 0 0 6px; }
+.auth-card .sub { font-size: 14px; color: var(--ink-3); margin: 0 0 26px; }
+.auth-alt { text-align: center; font-size: 13.5px; color: var(--ink-3); margin: 22px 0 0; }
+.auth-alt a { color: var(--ink); font-weight: 620; }
+
+.mark {
+  font-size: 12px; font-weight: 650; letter-spacing: 0.4em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 11px; white-space: nowrap;
+}
+.mark .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+/* Pavé numérique du PIN enfant */
+.pinpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
+.pinpad button {
+  font-family: inherit; font-size: 22px; font-weight: 300; font-variant-numeric: tabular-nums;
+  min-height: 62px; border-radius: 16px; border: 1px solid var(--hairline);
+  background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.pinpad button:active { background: var(--surface-2); }
+.pinpad button.wide { grid-column: span 1; font-size: 14px; font-weight: 600; }
+.pin-dots { display: flex; gap: 12px; justify-content: center; margin: 8px 0 4px; }
+.pin-dots i {
+  width: 13px; height: 13px; border-radius: 50%;
+  border: 1.5px solid var(--hairline); display: block;
+}
+.pin-dots i.on { background: var(--accent); border-color: var(--accent); }
+
+.member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+.member {
+  border: 1px solid var(--hairline-2); background: var(--surface);
+  border-radius: 18px; padding: 18px 10px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  font-family: inherit; color: var(--ink); transition: border-color 0.18s;
+}
+.member:hover { border-color: var(--accent); }
+.member .av {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 16px; font-weight: 700; background: var(--accent-wash); color: var(--accent-ink);
+}
+.member .nm { font-size: 13.5px; font-weight: 620; }
+.member .rl { font-size: 10.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.1em; }

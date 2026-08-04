@@ -1,0 +1,13 @@
+{
+  "name": "Kynn",
+  "short_name": "Kynn",
+  "description": "Tâches, calendrier et budget des familles nombreuses.",
+  "lang": "fr",
+  "start_url": "/aujourdhui",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070D0C",
+  "theme_color": "#070D0C",
+  "icons": []
+}

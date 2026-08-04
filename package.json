@@ -1,0 +1,36 @@
+{
+  "name": "kynn",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:push": "powershell -ExecutionPolicy Bypass -File scripts/with-env.ps1 supabase db push",
+    "db:types": "powershell -ExecutionPolicy Bypass -File scripts/gen-types.ps1",
+    "check:env": "node scripts/check-env.mjs",
+    "test:db": "node scripts/sql.mjs --file tests/db/rotation.sql && node scripts/sql.mjs --file tests/db/points.sql && node scripts/sql.mjs --file tests/db/cleanup.sql",
+    "test:e2e": "node tests/e2e/parcours.mjs",
+    "test:http": "node tests/e2e/http.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.7.0",
+    "@supabase/supabase-js": "^2.58.0",
+    "next": "^15.5.4",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "server-only": "^0.0.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.13",
+    "@types/node": "^22.15.3",
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "tailwindcss": "^4.1.13",
+    "typescript": "^5.9.2"
+  }
+}
