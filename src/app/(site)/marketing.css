@@ -338,6 +338,66 @@
 .sw-track[aria-checked="true"]::after { transform: translateX(20px); }
 .save { color: var(--accent-ink); font-weight: 650; }
 
+/* ============================================================================
+   Documents juridiques. Colonne étroite, hiérarchie plate : ces textes se lisent
+   en diagonale pour retrouver un paragraphe précis, pas d'un bout à l'autre.
+   ============================================================================ */
+.legal-doc { max-width: 72ch; padding: 64px 0 92px; }
+.legal-doc h1 {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 5vw, 48px);
+  line-height: 1.06; letter-spacing: -.026em; margin: 20px 0 20px; text-wrap: balance;
+}
+.legal-doc .lede { font-size: 17px; line-height: 1.6; color: var(--ink-2); margin: 0 0 18px; }
+.legal-doc .updated {
+  font-size: 12.5px; color: var(--ink-3); margin: 0;
+  padding-bottom: 30px; border-bottom: 1px solid var(--hairline-2);
+}
+.legal-doc h2 {
+  font-family: var(--serif); font-weight: 400; font-size: 25px; letter-spacing: -.02em;
+  margin: 46px 0 12px;
+}
+.legal-doc h3 {
+  font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--ink-3); margin: 28px 0 8px;
+}
+.legal-doc p { font-size: 15.5px; line-height: 1.68; color: var(--ink-2); margin: 0 0 14px; }
+/* La remise à zéro de Tailwind supprime les puces : on les rétablit ici. */
+.legal-doc ul {
+  list-style: disc; margin: 0 0 14px; padding-left: 20px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.legal-doc li { font-size: 15.5px; line-height: 1.6; color: var(--ink-2); }
+.legal-doc li::marker { color: var(--ink-3); }
+.legal-doc b, .legal-doc strong { color: var(--ink); font-weight: 650; }
+.legal-doc a { color: var(--accent-ink); text-underline-offset: 3px; }
+.legal-doc code {
+  font-family: var(--mono); font-size: 13px;
+  background: var(--surface); border: 1px solid var(--hairline-2);
+  border-radius: 6px; padding: 1px 5px;
+}
+.legal-doc .side-note { margin-top: 34px; }
+
+.legal-table-scroll { overflow-x: auto; margin: 6px 0 18px; }
+.legal-table { border-collapse: collapse; width: 100%; min-width: 460px; }
+.legal-table th {
+  text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--ink-3); font-weight: 650; padding: 0 16px 9px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.legal-table td {
+  font-size: 14.5px; line-height: 1.55; color: var(--ink-2);
+  padding: 12px 16px 12px 0; border-bottom: 1px solid var(--hairline-2); vertical-align: top;
+}
+.legal-table tr td:first-child { color: var(--ink); font-weight: 550; }
+.legal-table th:last-child, .legal-table td:last-child { padding-right: 0; }
+
+.legal-nav {
+  display: flex; flex-wrap: wrap; gap: 10px 20px;
+  margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--hairline-2);
+}
+.legal-nav a { font-size: 13.5px; color: var(--ink-3); text-decoration: none; }
+.legal-nav a:hover { color: var(--ink); }
+
 /* Pied */
 .site-footer { padding: 60px 0 36px; border-top: 1px solid var(--hairline-2); }
 .fgrid { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1.3fr; gap: 40px; }

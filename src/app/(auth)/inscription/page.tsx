@@ -61,14 +61,31 @@ export default function InscriptionPage() {
           />
         </div>
 
+        {/* Un consentement n'est éclairé que si le texte qu'il vise est atteignable
+            depuis la case elle-même. Les liens ne sont donc pas décoratifs. */}
         <label className="consent">
           <input type="checkbox" name="consent" required />
           <span>
             Je suis titulaire de l&apos;autorité parentale et j&apos;autorise le traitement des
             données des enfants que j&apos;ajouterai. Aucun enfant n&apos;aura d&apos;adresse
-            e-mail ni de photo de visage dans Kynn.
+            e-mail ni de photo de visage dans Kynn.{" "}
+            <Link href="/consentement-parental" target="_blank">
+              Ce que cela couvre
+            </Link>{" "}
+            ·{" "}
+            <Link href="/confidentialite" target="_blank">
+              Confidentialité
+            </Link>
           </span>
         </label>
+
+        <p style={{ fontSize: 12, color: "var(--ink-3)", margin: "-4px 0 18px", lineHeight: 1.5 }}>
+          En créant un foyer, vous acceptez les{" "}
+          <Link href="/conditions" target="_blank">
+            conditions d&apos;utilisation
+          </Link>
+          .
+        </p>
 
         <SubmitButton pendingLabel="Création…">Créer mon foyer</SubmitButton>
       </form>

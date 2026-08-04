@@ -61,13 +61,19 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
               <h3>Vos données</h3>
               <ul>
                 <li>
-                  <Link href="/tarifs">Consentement parental</Link>
+                  <Link href="/consentement-parental">Consentement parental</Link>
                 </li>
                 <li>
-                  <Link href="/tarifs">Données des mineurs</Link>
+                  <Link href="/donnees-des-mineurs">Données des mineurs</Link>
                 </li>
                 <li>
-                  <Link href="/tarifs">Confidentialité</Link>
+                  <Link href="/confidentialite">Confidentialité</Link>
+                </li>
+                <li>
+                  <Link href="/conditions">Conditions d&apos;utilisation</Link>
+                </li>
+                <li>
+                  <Link href="/mentions-legales">Mentions légales</Link>
                 </li>
               </ul>
             </div>
