@@ -22,6 +22,7 @@ export async function GET() {
     MEMBER_EMAIL_DOMAIN: present("MEMBER_EMAIL_DOMAIN"),
     NEXT_PUBLIC_SITE_URL: present("NEXT_PUBLIC_SITE_URL"),
     VAPID_PRIVATE_KEY: present("VAPID_PRIVATE_KEY"),
+    CRON_SECRET: present("CRON_SECRET"),
   };
 
   const manquantes = Object.entries(config)

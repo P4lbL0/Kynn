@@ -1,0 +1,21 @@
+{
+  "name": "kynn-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compositions Remotion pour les clips promo Kynn. Projet isolé : ne fait pas partie du build Next.",
+  "scripts": {
+    "dev": "remotion studio",
+    "still": "remotion still",
+    "render": "remotion render"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.506",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "remotion": "^4.0.506"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.10",
+    "typescript": "5.9.2"
+  }
+}

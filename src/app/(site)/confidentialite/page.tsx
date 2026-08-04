@@ -21,10 +21,10 @@ export default function ConfidentialitePage() {
     >
       <h2>1. Qui est responsable de vos données</h2>
       <p>
-        Le responsable du traitement est l&apos;éditeur de Kynn, identifié sur la page{" "}
-        <Link href="/mentions-legales">Mentions légales</Link>. Pour toute question ou pour
-        exercer vos droits :{" "}
-        <a href="mailto:lemire.angelos@the-circle.pro">lemire.angelos@the-circle.pro</a>.
+        Le responsable du traitement est <b>Angelos Lemire</b>, éditeur de Kynn, Place du Marché,
+        94320 Thiais, France. Coordonnées complètes sur la page{" "}
+        <Link href="/mentions-legales">Mentions légales</Link>. Pour toute question ou pour exercer
+        vos droits : <a href="mailto:lemire.angelos@the-circle.pro">lemire.angelos@the-circle.pro</a>.
       </p>
       <p>
         Aucun délégué à la protection des données n&apos;a été désigné : Kynn ne procède ni à un
@@ -124,7 +124,7 @@ export default function ConfidentialitePage() {
           ],
           [
             "Photos de preuve",
-            "Trente jours par défaut, paramétrable par le foyer. Au terme, la photo cesse d'être accessible dans l'application",
+            "Trente jours par défaut, paramétrable par le foyer. Au terme, la référence est retirée de l'application et le fichier lui-même est supprimé du stockage dans les vingt-quatre heures",
           ],
           ["Journal d'audit", "Tant que le foyer existe"],
           [
@@ -153,7 +153,10 @@ export default function ConfidentialitePage() {
       />
       <p>
         Aucun transfert de données personnelles en dehors de l&apos;Union européenne n&apos;est
-        organisé par Kynn.
+        organisé par Kynn. Le siège social de ces deux prestataires est situé hors de
+        l&apos;Union — États-Unis pour Vercel, Singapour pour Supabase — mais les serveurs qui
+        traitent et conservent les données sont européens, et le contrat de sous-traitance est
+        encadré par les clauses contractuelles types de la Commission européenne.
       </p>
       <p>
         À l&apos;intérieur de l&apos;application, chaque foyer est cloisonné au niveau de la base de

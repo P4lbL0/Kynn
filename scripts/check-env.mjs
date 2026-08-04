@@ -41,6 +41,9 @@ const required = [
   'SUPABASE_DB_PASSWORD',
   'MEMBER_PIN_PEPPER',
   'VAPID_PRIVATE_KEY',
+  // Sans lui, /api/cron/purge-photos refuse de tourner et les fichiers
+  // périmés restent dans le bucket.
+  'CRON_SECRET',
 ];
 
 let ok = true;
