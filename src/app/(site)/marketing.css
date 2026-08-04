@@ -60,6 +60,9 @@
 .site-nav nav { margin-left: auto; display: flex; gap: 24px; align-items: center; }
 .site-nav nav a { font-size: 14px; color: var(--ink-2); text-decoration: none; transition: color .18s; }
 .site-nav nav a:hover { color: var(--ink); }
+/* Sans cette ligne, la règle ci-dessus gagne en spécificité et le libellé du
+   bouton passe en gris sur l'accent : illisible. */
+.site-nav nav a.cta, .site-nav nav a.cta:hover { color: var(--on-accent); }
 @media (max-width: 720px) { .site-nav nav a.opt { display: none; } }
 
 .site-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
@@ -128,7 +131,9 @@
 .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 7px; vertical-align: 1px; }
 
 .tally { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; max-width: 440px; }
-.tally div {
+/* Enfant direct : sinon .n et .l héritent aussi du cadre, et le verre translucide
+   fait apparaître une boîte dans la boîte. */
+.tally > div {
   border: 1px solid var(--hairline-2); border-radius: 12px; padding: 13px 14px;
   background: var(--surface);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
@@ -151,13 +156,13 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 588px;
+  min-height: 626px;
   --ph-page: #0b1211;
 }
 
 .phone {
   position: absolute;
-  width: 272px; height: 552px;
+  width: 272px; height: 590px;
   padding: 8px;
   border-radius: 42px;
   background: linear-gradient(155deg, #33403d 0%, #141d1c 46%, #0c1413 100%);
@@ -256,7 +261,7 @@
 
 .ph-glabel {
   font-size: 7.5px; text-transform: uppercase; letter-spacing: .14em;
-  color: var(--ink-3); font-weight: 650; margin: 15px 0 7px;
+  color: var(--ink-3); font-weight: 650; margin: 13px 0 7px;
 }
 
 .ph-card {
