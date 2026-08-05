@@ -348,7 +348,87 @@ async function run() {
     if (error) throw new Error(`Enchère : ${error.message}`);
   }
 
-  /* 6. Le récapitulatif */
+  /* 6. Un budget de foyer, pour que le module V2 ait de quoi se regarder */
+  const { data: courant, error: erreurCompte } = await papa
+    .from("budget_accounts")
+    .insert({
+      family_id: foyer.id,
+      name: "Compte courant",
+      type: "checking",
+      opening_balance_cents: 250000,
+    })
+    .select("id")
+    .single();
+  if (erreurCompte) throw new Error(`Compte courant : ${erreurCompte.message}`);
+
+  const { data: categories } = await papa
+    .from("budget_categories")
+    .insert([
+      { family_id: foyer.id, name: "Salaires", kind: "income" },
+      { family_id: foyer.id, name: "Loyer", kind: "fixed_expense" },
+      { family_id: foyer.id, name: "Courses", kind: "variable_expense" },
+      { family_id: foyer.id, name: "Épargne", kind: "saving" },
+    ])
+    .select("id, name");
+
+  const categorie = (nom) => categories?.find((c) => c.name === nom)?.id;
+
+  for (const ecriture of [
+    { montant: 268000, libelle: "Salaire", categorie: "Salaires" },
+    { montant: -95000, libelle: "Loyer", categorie: "Loyer" },
+    { montant: -18450, libelle: "Courses de la semaine", categorie: "Courses" },
+    { montant: -6200, libelle: "Cantine", categorie: null },
+    { montant: -30000, libelle: "Virement épargne", categorie: "Épargne" },
+  ]) {
+    const { error } = await papa.rpc("record_budget_transaction", {
+      p_account_id: courant.id,
+      p_amount_cents: ecriture.montant,
+      p_occurred_on: aujourdhui,
+      p_label: ecriture.libelle,
+      p_category_id: ecriture.categorie ? categorie(ecriture.categorie) : undefined,
+    });
+    if (error) throw new Error(`Écriture ${ecriture.libelle} : ${error.message}`);
+  }
+
+  // Un récurrent à confirmer plutôt qu'automatique : c'est l'état le plus
+  // instructif à regarder sur l'écran du parent.
+  await papa.from("budget_recurrings").insert({
+    family_id: foyer.id,
+    label: "Abonnement internet",
+    amount_cents: -3990,
+    account_id: courant.id,
+    category_id: categorie("Loyer") ?? null,
+    freq: "monthly",
+    interval_n: 1,
+    next_due_on: aujourdhui,
+    auto_post: false,
+  });
+
+  // Conversion activée avec un plafond, et une tirelire par enfant.
+  await papa
+    .from("family_settings")
+    .update({
+      allow_points_to_currency: true,
+      points_per_currency_unit: 100,
+      monthly_conversion_cap_points: 300,
+    })
+    .eq("family_id", foyer.id);
+
+  for (const e of enfants) {
+    const { data: tirelire, error } = await papa.rpc("open_child_envelope", {
+      p_profile_id: e.id,
+    });
+    if (error) throw new Error(`Tirelire de ${e.prenom} : ${error.message}`);
+    await papa.rpc("transfer_between_accounts", {
+      p_from_account: courant.id,
+      p_to_account: tirelire.id,
+      p_amount_cents: 500,
+      p_occurred_on: aujourdhui,
+      p_label: "Argent de poche",
+    });
+  }
+
+  /* 7. Le récapitulatif */
   const { data: fam } = await papa.from("families").select("name, join_code").eq("id", foyer.id).single();
 
   console.log(`
@@ -365,6 +445,10 @@ ${enfants.map((e) => `  ${e.prenom.padEnd(6)} PIN ${e.pin}   (profil ${e.id})`).
 Contenu : 5 tâches dont 2 en rotation sur les quatre enfants, occurrences sur
 14 jours, ${validees} tâche validée et ${enAttente} en attente de validation,
 soldes de départ, une cagnotte de 1200 points, une enchère ouverte 7 jours.
+
+Budget : un compte courant, quatre catégories, cinq écritures du mois, un
+récurrent à confirmer, une tirelire par enfant à 5 €, conversion activée à
+100 points pour 1 € avec un plafond de 300 points par mois.
 `);
 }
 

@@ -28,11 +28,15 @@ begin
   insert into auth.users (
     id, instance_id, aud, role, email, encrypted_password,
     email_confirmed_at, created_at, updated_at,
-    raw_app_meta_data, raw_user_meta_data
+    raw_app_meta_data, raw_user_meta_data,
+      confirmation_token, recovery_token, email_change,
+      email_change_token_new, email_change_token_current,
+      phone_change, phone_change_token, reauthentication_token
   ) values (
     p_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
     'test-kynn-' || p_id || '@members.kynn.app', '',
-    now(), now(), now(), '{}'::jsonb, '{}'::jsonb
+    now(), now(), now(), '{}'::jsonb, '{}'::jsonb,
+      '', '', '', '', '', '', '', ''
   );
 
   insert into public.families (id, name, timezone)

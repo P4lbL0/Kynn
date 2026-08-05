@@ -877,6 +877,8 @@ Appliquées sur `zoocetikwcmxyirgzlni` :
 20260804123200_encheres.sql                auctions, auction_bids, place_bid, close_auction, job nocturne
 20260804123300_rgpd.sql                    export_family et delete_family
 20260804123400_adjust_points_cast.sql      correctif : le CASE d'adjust_points, oublié par la 0026
+20260804123500_budget.sql                  module budget : comptes, écritures, récurrents, conversion
+20260804123600_budget_envelope_fix.sql     correctif : l'enfant ne pouvait pas ouvrir sa tirelire
 ```
 
 Règle : une migration par sujet, jamais de modification d'un fichier déjà appliqué, un `down` documenté en commentaire. Les deux correctifs 0017 et 0018 illustrent la règle : les défauts trouvés par les tests ont donné lieu à des migrations correctives et non à une réécriture des fichiers déjà poussés.
@@ -890,6 +892,7 @@ Règle : une migration par sujet, jamais de modification d'un fichier déjà app
 | `tests/db/effets.sql` | report, jeton d'échange, immunité : 17 contrôles, autant sur les débits que sur les **non-débits** |
 | `tests/db/cagnottes.sql` | contribution, objectif atteint, cagnotte honorée, annulation avec remboursement, vue de calibrage : 15 contrôles |
 | `tests/db/encheres.sql` | mise plancher, surenchère, solde qui fond entre la mise et la clôture, points brûlés : 13 contrôles |
+| `tests/db/budget.sql` | cloisonnement enfant, trois verrous de la conversion, avance et âge, récurrents : 30 contrôles |
 | `tests/db/rgpd.sql` | export réservé au propriétaire, suppression en cascade, photos mises en file, foyer voisin intact : 12 contrôles |
 | `tests/db/purge.sql` | mise en file des photos expirées |
 | `tests/db/cleanup.sql` | purge des jeux de test |
@@ -914,7 +917,7 @@ Les tests SQL simulent de vrais jetons en posant `request.jwt.claims`, exactemen
 
 **Lot 7 livré le 5 août 2026** : notifications push complètes (§3.9), service worker, page hors ligne, réglage par appareil dans `/moi`, cron de rattrapage. Le mode hors ligne s'arrête volontairement à une page d'attente : mettre en cache les tâches d'un enfant, c'est les laisser lisibles à qui prend le téléphone après lui, et l'appareil est souvent partagé dans une fratrie. Le cache est de toute façon vidé à l'arrivée sur `/connexion`.
 
-Restent : passe de finition et accessibilité (lot 8), marque (lot 9), module budget (V2).
+**Module budget livré le 5 août 2026** (§14). Restent : passe de finition et accessibilité (lot 8), et la marque (lot 9).
 
 | Lot | Contenu | Sortie attendue |
 |---|---|---|
@@ -934,20 +937,39 @@ Le lot 4 avant le lot 5 : le pass boutique n'a aucun sens sans le registre d'éq
 
 ---
 
-## 14. Réserve V2 — budget familial
+## 14. Module budget — **livré le 5 août 2026** (migrations 0035 et 0036)
 
-Schéma esquissé pour ne pas se fermer de portes. Rien n'est construit en V1.
+Ce chapitre décrivait une réserve. Il décrit maintenant du code en place : tables, RLS, RPC, vue des soldes, écrans parent et enfant, report automatique des récurrents, et le pont points → euros. Schéma effectif ci-dessous, à quelques colonnes près de l'esquisse d'origine.
+
+**Trois principes, tous testés (`tests/db/budget.sql`, 30 contrôles) :**
+
+1. **Un enfant ne voit pas le budget du foyer.** Ni les comptes, ni les catégories, ni les écritures. Une seule exception : sa propre tirelire et les lignes qui la concernent. Le salaire des parents et le découvert ne regardent pas un enfant de neuf ans.
+2. **Centimes entiers de bout en bout** (`bigint` en base, `src/lib/domain/argent.ts` côté application). Aucun montant ne devient un flottant, même le temps d'un affichage.
+3. **La conversion points → euros est une seule transaction Postgres.** Un débit de points sans crédit de tirelire, ou l'inverse, serait de l'argent créé ou détruit.
+
+**Écritures.** `budget_transactions` est en écriture révoquée pour `authenticated`, comme `point_transactions` : tout passe par `record_budget_transaction`, `transfer_between_accounts` ou `convert_points_to_currency`. Comptes, catégories et récurrents portent en revanche une policy d'écriture réservée aux parents — ce sont des réglages, pas un grand livre.
+
+**Conversion.** Trois verrous, dans cet ordre : le foyer doit l'avoir activée (`allow_points_to_currency`, faux par défaut), le plafond mensuel par enfant doit être respecté (`monthly_conversion_cap_points`, **zéro par défaut** — activer et fixer combien sont deux décisions distinctes, la seconde est celle qui coûte de l'argent), et le solde doit suffire. Le montant doit être un multiple du taux : l'arithmétique est entière, le reste demeure en points plutôt que de disparaître à l'arrondi. Une écriture née d'une conversion **ne s'efface pas** : la défaire rendrait les points et ouvrirait la porte au blanchiment (convertir, annuler, reconvertir).
+
+**Récurrents.** `auto_post` est faux par défaut : une écriture qui apparaît sans que personne ne l'ait décidée fait douter du solde affiché. Les autres sont présentées « à confirmer » sur l'écran du parent. Le job `kynn-post-recurrings` rattrape échéance par échéance, borné à vingt-quatre, et ne double jamais une ligne.
 
 ```sql
+create type budget_account_type  as enum ('checking','savings','cash','child_envelope');
+create type budget_category_kind as enum ('income','fixed_expense','variable_expense','saving');
+
 create table budget_accounts (
   id uuid primary key default gen_random_uuid(),
   family_id uuid not null references families on delete cascade,
   name text not null,
-  type text not null,                    -- checking | savings | cash | child_envelope
-  owner_profile_id uuid references profiles,
+  type budget_account_type not null,
+  owner_profile_id uuid references profiles,   -- renseigné pour une tirelire
   opening_balance_cents bigint not null default 0,
-  is_active boolean not null default true
+  is_active boolean not null default true,
+  constraint budget_accounts_envelope_has_owner
+    check ((type = 'child_envelope') = (owner_profile_id is not null))
 );
+-- Une seule tirelire par enfant : deux, et plus personne ne sait où est l'argent.
+create unique index on budget_accounts (owner_profile_id) where type = 'child_envelope';
 
 create table budget_categories (
   id uuid primary key default gen_random_uuid(),
@@ -966,7 +988,10 @@ create table budget_transactions (
   occurred_on date not null,
   label text not null,
   recurring_id uuid references budget_recurrings,
-  created_by uuid not null references profiles,
+  -- Renseigné quand la ligne vient d'une conversion : elle pointe la
+  -- transaction de points jumelle et rend la réconciliation possible.
+  point_transaction_id uuid references point_transactions,
+  created_by uuid references profiles,
   created_at timestamptz not null default now()
 );
 
@@ -985,7 +1010,9 @@ create table budget_recurrings (
 );
 ```
 
-L'enveloppe d'un enfant est un `budget_accounts` de type `child_envelope`. Son solde est la somme du grand livre et peut être négatif : c'est le cas « avance consentie par les parents ». Vocabulaire imposé dans l'interface : **« avance »**, jamais « dette », et solde négatif visible du parent uniquement tant que l'enfant a moins de 12 ans.
+L'enveloppe d'un enfant est un `budget_accounts` de type `child_envelope`. Son solde n'est jamais stocké : c'est le solde d'ouverture plus la somme des écritures, exposé par la vue `budget_account_balances` en `security_invoker`. Il peut être négatif — c'est le cas « avance consentie par les parents ». Vocabulaire imposé dans l'interface : **« avance »**, jamais « dette ».
+
+La règle des douze ans est appliquée **dans la vue**, pas dans l'interface : `balance_cents` est borné à zéro pour un enfant de moins de douze ans qui lit son propre solde, tandis que `balance_cents_reel` reste disponible pour le parent et pour les calculs. La vue étant `security_invoker`, la même ligne rend un chiffre différent selon qui la lit — c'est exactement l'intention.
 
 Hors périmètre, définitivement : agrégation bancaire (réglementée, payante), tableaux d'amortissement de prêts, catégorisation automatique.
 

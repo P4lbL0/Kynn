@@ -280,3 +280,35 @@ export async function testerNotification(): Promise<Result> {
   }
   return { ok: `Notification envoyée à ${bilan.envoyes} appareil(s).` };
 }
+
+/* ------------------------------------------------------------------ Tirelire */
+
+/**
+ * Conversion de ses propres points en argent de poche.
+ *
+ * Tous les contrôles sont en base (activation par le foyer, plafond mensuel,
+ * solde, multiple du taux) et le débit de points va de pair avec le crédit de
+ * la tirelire dans une seule transaction Postgres. Ici, on ne fait que
+ * transmettre.
+ */
+export async function convertirMesPoints(points: number): Promise<Result> {
+  if (!Number.isInteger(points) || points <= 0) return fail("Nombre de points invalide.");
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return fail("Session expirée.");
+
+  const { error } = await supabase.rpc("convert_points_to_currency", {
+    p_profile_id: user.id,
+    p_points: points,
+  });
+  if (error) return fail(error.message);
+
+  await pousser();
+
+  revalidatePath("/moi");
+  revalidatePath("/boutique");
+  return { ok: "Points convertis en argent de poche." };
+}

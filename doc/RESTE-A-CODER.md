@@ -250,18 +250,53 @@ plusieurs mois — les morts sont déjà supprimés au premier 404 ou 410.
 
 ---
 
+## MODULE BUDGET (V2) — ✅ FAIT *(5 août 2026, migrations 0035 et 0036)*
+
+Comptes, catégories, écritures, récurrents avec report automatique, tirelires
+d'enfant, et le pont points → euros. Détail dans `ARCHITECTURE.md` §14.
+
+- Écran parent `/admin/budget` : trésorerie, entrées et sorties du mois,
+  répartition par nature, récurrents à confirmer, virements, réglages de
+  conversion.
+- Écran enfant : sa tirelire dans `/moi`, avec le bouton de conversion **si**
+  ses parents l'ont activée et ont fixé un plafond.
+- `npm run test:db` couvre le module par `tests/db/budget.sql` — 30 contrôles,
+  dont le cloisonnement RLS mesuré sous le rôle `authenticated` (voir plus bas).
+
+Deux choses valent d'être sues avant d'y toucher :
+
+1. **Tester la RLS dans un fichier SQL demande `set local role authenticated`.**
+   `scripts/sql.mjs` passe par l'API de gestion, donc en `postgres`, qui
+   contourne toutes les policies : compter des lignes sans changer de rôle ne
+   prouve strictement rien. Les autres fichiers de tests n'affirment d'ailleurs
+   rien sur la RLS, c'est `tests/e2e/parcours.mjs` qui s'en charge avec de
+   vraies sessions.
+2. **Les comptes de test doivent renseigner les colonnes de jetons d'`auth.users`.**
+   Laissées à NULL, elles font répondre 500 à l'API Auth du projet **entier**
+   (« Database error finding users »), jusqu'au passage de `cleanup.sql`. Les
+   huit fichiers de tests posent désormais des chaînes vides. C'est ce qui a
+   cassé la création de la famille de démonstration pendant une demi-heure.
+
+Ce qui n'est volontairement pas fait, et ne le sera pas : agrégation bancaire,
+tableaux d'amortissement, catégorisation automatique.
+
+---
+
 ## Ordre recommandé
 
 1. **Chapitre 1**, points 1 à 3 — quelques minutes chacun, et deux promesses
    publiques deviennent vraies. `CRON_SECRET` sert désormais à **deux** crons :
    sans elle, ni les photos ne sont purgées, ni les notifications de la nuit ne
    partent.
-2. **Lot D** — accessibilité et parcours e2e.
-3. Ensuite seulement, le module budget V2.
+2. **Lot D** — accessibilité et parcours e2e. C'est tout ce qui reste côté code.
+3. Prouver les notifications sur un vrai téléphone : la cryptographie est
+   testée, la livraison ne l'a jamais été.
 
 ## Ce qu'il ne faut pas faire
 
-- Ne pas commencer par le module budget V2 : il dépend de tout le reste.
+- Ne pas exposer les données du budget à un enfant « juste pour l'affichage » :
+  la policy est le seul cloisonnement, et l'exception de la tirelire est déjà
+  écrite.
 - Ne pas ajouter de dépendance sans nécessité. Le projet tient en cinq paquets
   de production, c'est délibéré. `sharp` est utilisé par `scripts/icones.mjs`,
   mais il arrive avec Next et le script ne tourne pas au build.

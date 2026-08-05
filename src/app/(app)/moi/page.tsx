@@ -2,6 +2,7 @@ import { requireSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/(auth)/actions";
 import { NotificationSettings } from "./notifications";
+import { Tirelire } from "./tirelire";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Moi" };
@@ -33,7 +34,7 @@ const REASON_LABELS: Record<string, string> = {
 };
 
 export default async function MoiPage() {
-  const { profile } = await requireSession();
+  const { profile, settings, isParent } = await requireSession();
   const supabase = await createClient();
 
   const [{ data: balance }, { data: effects }, { data: streaks }, { data: ledger }] =
@@ -59,6 +60,25 @@ export default async function MoiPage() {
         .order("created_at", { ascending: false })
         .limit(15),
     ]);
+
+  // Tirelire : la policy ne rend que la sienne, et la vue borne déjà le solde à
+  // zéro pour un enfant de moins de douze ans.
+  const [{ data: tirelire }, { data: conversions }] = await Promise.all([
+    supabase
+      .from("budget_account_balances")
+      .select("account_id, balance_cents")
+      .eq("owner_profile_id", profile.id)
+      .eq("type", "child_envelope")
+      .maybeSingle(),
+    supabase
+      .from("point_transactions")
+      .select("delta")
+      .eq("profile_id", profile.id)
+      .eq("reason", "currency_conversion")
+      .gte("created_at", new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()),
+  ]);
+
+  const dejaConverti = (conversions ?? []).reduce((somme, t) => somme - t.delta, 0);
 
   const streakTaskIds = (streaks ?? []).map((s) => s.task_id);
   const { data: streakTasks } = streakTaskIds.length
@@ -162,6 +182,17 @@ export default async function MoiPage() {
           ))}
         </div>
       )}
+
+      {tirelire && !isParent ? (
+        <Tirelire
+          soldeCentimes={Number(tirelire.balance_cents ?? 0)}
+          conversionActive={settings.allow_points_to_currency}
+          taux={settings.points_per_currency_unit}
+          plafond={settings.monthly_conversion_cap_points}
+          dejaConverti={dejaConverti}
+          pointsDisponibles={balance?.balance ?? 0}
+        />
+      ) : null}
 
       <NotificationSettings clePublique={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} />
 

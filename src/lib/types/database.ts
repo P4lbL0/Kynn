@@ -368,6 +368,296 @@ export type Database = {
           },
         ]
       }
+      budget_accounts: {
+        Row: {
+          created_at: string
+          family_id: string
+          id: string
+          is_active: boolean
+          name: string
+          opening_balance_cents: number
+          owner_profile_id: string | null
+          type: Database["public"]["Enums"]["budget_account_type"]
+        }
+        Insert: {
+          created_at?: string
+          family_id: string
+          id?: string
+          is_active?: boolean
+          name: string
+          opening_balance_cents?: number
+          owner_profile_id?: string | null
+          type: Database["public"]["Enums"]["budget_account_type"]
+        }
+        Update: {
+          created_at?: string
+          family_id?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          opening_balance_cents?: number
+          owner_profile_id?: string | null
+          type?: Database["public"]["Enums"]["budget_account_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_accounts_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_accounts_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "budget_accounts_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profile_balances"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "budget_accounts_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      budget_categories: {
+        Row: {
+          created_at: string
+          family_id: string
+          id: string
+          kind: Database["public"]["Enums"]["budget_category_kind"]
+          name: string
+          parent_id: string | null
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          family_id: string
+          id?: string
+          kind: Database["public"]["Enums"]["budget_category_kind"]
+          name: string
+          parent_id?: string | null
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          family_id?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["budget_category_kind"]
+          name?: string
+          parent_id?: string | null
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_categories_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "budget_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      budget_recurrings: {
+        Row: {
+          account_id: string
+          amount_cents: number
+          auto_post: boolean
+          bymonthday: number[] | null
+          category_id: string | null
+          created_at: string
+          family_id: string
+          freq: Database["public"]["Enums"]["recur_freq"]
+          id: string
+          interval_n: number
+          is_active: boolean
+          label: string
+          next_due_on: string
+        }
+        Insert: {
+          account_id: string
+          amount_cents: number
+          auto_post?: boolean
+          bymonthday?: number[] | null
+          category_id?: string | null
+          created_at?: string
+          family_id: string
+          freq: Database["public"]["Enums"]["recur_freq"]
+          id?: string
+          interval_n?: number
+          is_active?: boolean
+          label: string
+          next_due_on: string
+        }
+        Update: {
+          account_id?: string
+          amount_cents?: number
+          auto_post?: boolean
+          bymonthday?: number[] | null
+          category_id?: string | null
+          created_at?: string
+          family_id?: string
+          freq?: Database["public"]["Enums"]["recur_freq"]
+          id?: string
+          interval_n?: number
+          is_active?: boolean
+          label?: string
+          next_due_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_recurrings_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "budget_account_balances"
+            referencedColumns: ["account_id"]
+          },
+          {
+            foreignKeyName: "budget_recurrings_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "budget_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_recurrings_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "budget_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_recurrings_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      budget_transactions: {
+        Row: {
+          account_id: string
+          amount_cents: number
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          family_id: string
+          id: string
+          label: string
+          occurred_on: string
+          point_transaction_id: string | null
+          recurring_id: string | null
+        }
+        Insert: {
+          account_id: string
+          amount_cents: number
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          family_id: string
+          id?: string
+          label: string
+          occurred_on: string
+          point_transaction_id?: string | null
+          recurring_id?: string | null
+        }
+        Update: {
+          account_id?: string
+          amount_cents?: number
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          family_id?: string
+          id?: string
+          label?: string
+          occurred_on?: string
+          point_transaction_id?: string | null
+          recurring_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_transactions_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "budget_account_balances"
+            referencedColumns: ["account_id"]
+          },
+          {
+            foreignKeyName: "budget_transactions_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "budget_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_transactions_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "budget_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_transactions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "budget_transactions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile_balances"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "budget_transactions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_transactions_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_transactions_point_transaction_id_fkey"
+            columns: ["point_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "point_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_transactions_recurring_id_fkey"
+            columns: ["recurring_id"]
+            isOneToOne: false
+            referencedRelation: "budget_recurrings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_participants: {
         Row: {
           event_id: string
@@ -651,6 +941,7 @@ export type Database = {
           allow_points_to_currency: boolean
           default_validator_mode: Database["public"]["Enums"]["validator_mode"]
           family_id: string
+          monthly_conversion_cap_points: number
           monthly_point_budget: number
           photo_retention_days: number
           points_per_currency_unit: number
@@ -662,6 +953,7 @@ export type Database = {
           allow_points_to_currency?: boolean
           default_validator_mode?: Database["public"]["Enums"]["validator_mode"]
           family_id: string
+          monthly_conversion_cap_points?: number
           monthly_point_budget?: number
           photo_retention_days?: number
           points_per_currency_unit?: number
@@ -673,6 +965,7 @@ export type Database = {
           allow_points_to_currency?: boolean
           default_validator_mode?: Database["public"]["Enums"]["validator_mode"]
           family_id?: string
+          monthly_conversion_cap_points?: number
           monthly_point_budget?: number
           photo_retention_days?: number
           points_per_currency_unit?: number
@@ -1968,6 +2261,49 @@ export type Database = {
       }
     }
     Views: {
+      budget_account_balances: {
+        Row: {
+          account_id: string | null
+          balance_cents: number | null
+          balance_cents_reel: number | null
+          ecritures: number | null
+          family_id: string | null
+          is_active: boolean | null
+          name: string | null
+          owner_profile_id: string | null
+          type: Database["public"]["Enums"]["budget_account_type"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_accounts_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_accounts_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "budget_accounts_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profile_balances"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "budget_accounts_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       earning_rate: {
         Row: {
           family_id: string | null
@@ -2266,6 +2602,28 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      convert_points_to_currency: {
+        Args: { p_points: number; p_profile_id: string }
+        Returns: {
+          account_id: string
+          amount_cents: number
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          family_id: string
+          id: string
+          label: string
+          occurred_on: string
+          point_transaction_id: string | null
+          recurring_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "budget_transactions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_family: {
         Args: {
           p_family_name: string
@@ -2373,6 +2731,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      delete_budget_transaction: { Args: { p_id: string }; Returns: undefined }
       delete_family: { Args: { p_confirmation: string }; Returns: string[] }
       export_family: { Args: never; Returns: Json }
       fail_storage_purge: {
@@ -2415,6 +2774,25 @@ export type Database = {
         Args: { p_horizon_days?: number; p_task_id: string }
         Returns: number
       }
+      open_child_envelope: {
+        Args: { p_profile_id: string }
+        Returns: {
+          created_at: string
+          family_id: string
+          id: string
+          is_active: boolean
+          name: string
+          opening_balance_cents: number
+          owner_profile_id: string | null
+          type: Database["public"]["Enums"]["budget_account_type"]
+        }
+        SetofOptions: {
+          from: "*"
+          to: "budget_accounts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       pin_failed: { Args: { p_profile: string }; Returns: number }
       pin_gate: { Args: { p_profile: string }; Returns: number }
       pin_succeeded: { Args: { p_profile: string }; Returns: undefined }
@@ -2453,6 +2831,34 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "reward_purchases"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      record_budget_transaction: {
+        Args: {
+          p_account_id: string
+          p_amount_cents: number
+          p_category_id?: string
+          p_label: string
+          p_occurred_on: string
+        }
+        Returns: {
+          account_id: string
+          amount_cents: number
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          family_id: string
+          id: string
+          label: string
+          occurred_on: string
+          point_transaction_id: string | null
+          recurring_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "budget_transactions"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -2515,6 +2921,16 @@ export type Database = {
         Args: { p_profiles: string[]; p_task_id: string }
         Returns: undefined
       }
+      transfer_between_accounts: {
+        Args: {
+          p_amount_cents: number
+          p_from_account: string
+          p_label?: string
+          p_occurred_on?: string
+          p_to_account: string
+        }
+        Returns: undefined
+      }
       validate_occurrence: {
         Args: {
           p_occurrence_id: string
@@ -2555,6 +2971,12 @@ export type Database = {
     Enums: {
       assignment_mode: "fixed" | "rotation" | "open" | "all_members"
       auction_status: "open" | "closed" | "cancelled"
+      budget_account_type: "checking" | "savings" | "cash" | "child_envelope"
+      budget_category_kind:
+        | "income"
+        | "fixed_expense"
+        | "variable_expense"
+        | "saving"
       effect_type:
         | "chore_pass"
         | "double_points"
@@ -2736,6 +3158,13 @@ export const Constants = {
     Enums: {
       assignment_mode: ["fixed", "rotation", "open", "all_members"],
       auction_status: ["open", "closed", "cancelled"],
+      budget_account_type: ["checking", "savings", "cash", "child_envelope"],
+      budget_category_kind: [
+        "income",
+        "fixed_expense",
+        "variable_expense",
+        "saving",
+      ],
       effect_type: [
         "chore_pass",
         "double_points",

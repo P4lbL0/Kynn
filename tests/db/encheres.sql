@@ -38,11 +38,15 @@ begin
   foreach u in array array[p_id, a_id, b_id] loop
     insert into auth.users (
       id, instance_id, aud, role, email, encrypted_password,
-      email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data
+      email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data,
+      confirmation_token, recovery_token, email_change,
+      email_change_token_new, email_change_token_current,
+      phone_change, phone_change_token, reauthentication_token
     ) values (
       u, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
       'test-kynn-' || u || '@members.kynn.app', '', now(), now(), now(),
-      '{}'::jsonb, '{}'::jsonb
+      '{}'::jsonb, '{}'::jsonb,
+      '', '', '', '', '', '', '', ''
     );
   end loop;
 

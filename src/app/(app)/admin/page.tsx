@@ -115,7 +115,10 @@ export default async function AdminPage() {
         </Link>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 8 }}>
+        <Link href="/admin/budget" className="btn">
+          Budget
+        </Link>
         <Link href="/admin/reglages" className="btn">
           Réglages
         </Link>
