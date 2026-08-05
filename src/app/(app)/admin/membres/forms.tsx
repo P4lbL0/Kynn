@@ -3,13 +3,14 @@
 import { useActionState } from "react";
 import { FormMessage, SubmitButton } from "@/components/form";
 import type { ActionState } from "@/app/(auth)/actions";
-import { createMember, resetMemberPin } from "../actions";
+import { createMember, grantPoints, resetMemberPin } from "../actions";
 
 type ChildMember = { id: string; first_name: string };
 
 export function MemberForms({ childMembers }: { childMembers: ChildMember[] }) {
   const [addState, addAction] = useActionState<ActionState, FormData>(createMember, {});
   const [pinState, pinAction] = useActionState<ActionState, FormData>(resetMemberPin, {});
+  const [giftState, giftAction] = useActionState<ActionState, FormData>(grantPoints, {});
 
   return (
     <>
@@ -100,6 +101,60 @@ export function MemberForms({ childMembers }: { childMembers: ChildMember[] }) {
 
               <SubmitButton className="btn block" pendingLabel="Enregistrement…">
                 Enregistrer le nouveau code
+              </SubmitButton>
+            </form>
+          </div>
+
+          <div className="group-label">Offrir des points</div>
+          <div className="card">
+            <form action={giftAction}>
+              <FormMessage error={giftState.error} ok={giftState.ok} />
+
+              <p style={{ fontSize: 12.5, color: "var(--ink-3)", margin: "0 0 16px", lineHeight: 1.5 }}>
+                Pour une tâche exceptionnelle ou un coup de main imprévu. Le motif apparaît dans
+                le grand livre de l&apos;enfant : c&apos;est ce qui distingue une récompense
+                d&apos;une faveur.
+              </p>
+
+              <div className="field">
+                <label htmlFor="giftProfile">Membre</label>
+                <select id="giftProfile" name="profileId" className="input" required>
+                  {childMembers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.first_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="field">
+                <label htmlFor="giftPoints">Points</label>
+                <input
+                  id="giftPoints"
+                  name="points"
+                  type="number"
+                  className="input tnum"
+                  min={1}
+                  max={500}
+                  defaultValue={10}
+                  required
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="giftNote">Motif</label>
+                <input
+                  id="giftNote"
+                  name="note"
+                  className="input"
+                  placeholder="A aidé à ranger le garage"
+                  maxLength={300}
+                  required
+                />
+              </div>
+
+              <SubmitButton className="btn block" pendingLabel="Envoi…">
+                Offrir les points
               </SubmitButton>
             </form>
           </div>

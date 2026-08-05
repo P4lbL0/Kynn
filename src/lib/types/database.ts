@@ -66,6 +66,13 @@ export type Database = {
             foreignKeyName: "active_effects_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "active_effects_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -81,6 +88,171 @@ export type Database = {
             columns: ["source_purchase_id"]
             isOneToOne: false
             referencedRelation: "reward_purchases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      auction_bids: {
+        Row: {
+          auction_id: string
+          created_at: string
+          family_id: string
+          id: string
+          points: number
+          profile_id: string
+        }
+        Insert: {
+          auction_id: string
+          created_at?: string
+          family_id: string
+          id?: string
+          points: number
+          profile_id: string
+        }
+        Update: {
+          auction_id?: string
+          created_at?: string
+          family_id?: string
+          id?: string
+          points?: number
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auction_bids_auction_id_fkey"
+            columns: ["auction_id"]
+            isOneToOne: false
+            referencedRelation: "auctions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_bids_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_bids_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "auction_bids_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profile_balances"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "auction_bids_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      auctions: {
+        Row: {
+          closed_at: string | null
+          closes_at: string
+          created_at: string
+          created_by: string
+          family_id: string
+          id: string
+          opens_at: string
+          reward_id: string
+          start_points: number
+          status: Database["public"]["Enums"]["auction_status"]
+          winner_id: string | null
+          winning_bid: number | null
+        }
+        Insert: {
+          closed_at?: string | null
+          closes_at: string
+          created_at?: string
+          created_by: string
+          family_id: string
+          id?: string
+          opens_at?: string
+          reward_id: string
+          start_points?: number
+          status?: Database["public"]["Enums"]["auction_status"]
+          winner_id?: string | null
+          winning_bid?: number | null
+        }
+        Update: {
+          closed_at?: string | null
+          closes_at?: string
+          created_at?: string
+          created_by?: string
+          family_id?: string
+          id?: string
+          opens_at?: string
+          reward_id?: string
+          start_points?: number
+          status?: Database["public"]["Enums"]["auction_status"]
+          winner_id?: string | null
+          winning_bid?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auctions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "auctions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile_balances"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "auctions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auctions_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auctions_reward_id_fkey"
+            columns: ["reward_id"]
+            isOneToOne: false
+            referencedRelation: "rewards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auctions_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "auctions_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "profile_balances"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "auctions_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -120,6 +292,13 @@ export type Database = {
           target_type?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "audit_log_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
           {
             foreignKeyName: "audit_log_actor_id_fkey"
             columns: ["actor_id"]
@@ -170,6 +349,13 @@ export type Database = {
             foreignKeyName: "auth_attempts_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: true
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "auth_attempts_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -202,6 +388,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "events"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_participants_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "event_participants_profile_id_fkey"
@@ -273,6 +466,13 @@ export type Database = {
             foreignKeyName: "events_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "events_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -334,6 +534,13 @@ export type Database = {
             foreignKeyName: "families_consent_given_by_fkey"
             columns: ["consent_given_by"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "families_consent_given_by_fkey"
+            columns: ["consent_given_by"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -352,6 +559,8 @@ export type Database = {
           created_at: string
           created_by: string | null
           family_id: string
+          fulfilled_at: string | null
+          fulfilled_by: string | null
           goal_points: number
           id: string
           is_active: boolean
@@ -363,6 +572,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           family_id: string
+          fulfilled_at?: string | null
+          fulfilled_by?: string | null
           goal_points: number
           id?: string
           is_active?: boolean
@@ -374,6 +585,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           family_id?: string
+          fulfilled_at?: string | null
+          fulfilled_by?: string | null
           goal_points?: number
           id?: string
           is_active?: boolean
@@ -381,6 +594,13 @@ export type Database = {
           reward_text?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "family_pots_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
           {
             foreignKeyName: "family_pots_created_by_fkey"
             columns: ["created_by"]
@@ -400,6 +620,27 @@ export type Database = {
             columns: ["family_id"]
             isOneToOne: false
             referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_pots_fulfilled_by_fkey"
+            columns: ["fulfilled_by"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "family_pots_fulfilled_by_fkey"
+            columns: ["fulfilled_by"]
+            isOneToOne: false
+            referencedRelation: "profile_balances"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "family_pots_fulfilled_by_fkey"
+            columns: ["fulfilled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -478,6 +719,13 @@ export type Database = {
             foreignKeyName: "habit_streaks_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "habit_streaks_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -533,6 +781,13 @@ export type Database = {
             foreignKeyName: "member_absences_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "member_absences_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -549,6 +804,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "families"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_absences_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "member_absences_profile_id_fkey"
@@ -618,6 +880,13 @@ export type Database = {
             foreignKeyName: "notifications_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "notifications_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -675,6 +944,13 @@ export type Database = {
             foreignKeyName: "point_transactions_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "point_transactions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -705,6 +981,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "pot_progress"
             referencedColumns: ["pot_id"]
+          },
+          {
+            foreignKeyName: "point_transactions_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "point_transactions_profile_id_fkey"
@@ -811,6 +1094,13 @@ export type Database = {
             foreignKeyName: "push_subscriptions_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "push_subscriptions_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -868,6 +1158,13 @@ export type Database = {
             foreignKeyName: "reward_purchases_decided_by_fkey"
             columns: ["decided_by"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "reward_purchases_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -884,6 +1181,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "families"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reward_purchases_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "reward_purchases_profile_id_fkey"
@@ -977,6 +1281,13 @@ export type Database = {
             foreignKeyName: "rewards_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "rewards_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -1048,6 +1359,13 @@ export type Database = {
             foreignKeyName: "rotation_ledger_from_profile_fkey"
             columns: ["from_profile"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "rotation_ledger_from_profile_fkey"
+            columns: ["from_profile"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -1078,6 +1396,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "tasks"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rotation_ledger_to_profile_fkey"
+            columns: ["to_profile"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "rotation_ledger_to_profile_fkey"
@@ -1203,6 +1528,13 @@ export type Database = {
             foreignKeyName: "swap_requests_from_profile_fkey"
             columns: ["from_profile"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "swap_requests_from_profile_fkey"
+            columns: ["from_profile"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -1219,6 +1551,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "task_occurrences"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "swap_requests_to_profile_fkey"
+            columns: ["to_profile"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "swap_requests_to_profile_fkey"
@@ -1256,6 +1595,13 @@ export type Database = {
           task_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "task_assignees_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
           {
             foreignKeyName: "task_assignees_profile_id_fkey"
             columns: ["profile_id"]
@@ -1386,6 +1732,13 @@ export type Database = {
             foreignKeyName: "task_occurrences_assignee_id_fkey"
             columns: ["assignee_id"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "task_occurrences_assignee_id_fkey"
+            columns: ["assignee_id"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -1400,6 +1753,13 @@ export type Database = {
             foreignKeyName: "task_occurrences_claimed_by_fkey"
             columns: ["claimed_by"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "task_occurrences_claimed_by_fkey"
+            columns: ["claimed_by"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -1409,6 +1769,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_occurrences_completed_by_fkey"
+            columns: ["completed_by"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "task_occurrences_completed_by_fkey"
@@ -1435,6 +1802,13 @@ export type Database = {
             foreignKeyName: "task_occurrences_original_assignee_id_fkey"
             columns: ["original_assignee_id"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "task_occurrences_original_assignee_id_fkey"
+            columns: ["original_assignee_id"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -1451,6 +1825,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "tasks"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_occurrences_validated_by_fkey"
+            columns: ["validated_by"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "task_occurrences_validated_by_fkey"
@@ -1559,6 +1940,13 @@ export type Database = {
             foreignKeyName: "tasks_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "tasks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -1580,6 +1968,23 @@ export type Database = {
       }
     }
     Views: {
+      earning_rate: {
+        Row: {
+          family_id: string | null
+          points_28d: number | null
+          points_per_day: number | null
+          profile_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pot_progress: {
         Row: {
           achieved_at: string | null
@@ -1639,6 +2044,13 @@ export type Database = {
             foreignKeyName: "rotation_ledger_from_profile_fkey"
             columns: ["debtor"]
             isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "rotation_ledger_from_profile_fkey"
+            columns: ["debtor"]
+            isOneToOne: false
             referencedRelation: "profile_balances"
             referencedColumns: ["profile_id"]
           },
@@ -1655,6 +2067,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "tasks"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rotation_ledger_to_profile_fkey"
+            columns: ["creditor"]
+            isOneToOne: false
+            referencedRelation: "earning_rate"
+            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "rotation_ledger_to_profile_fkey"
@@ -1708,6 +2127,28 @@ export type Database = {
         Args: { p_delta: number; p_note: string; p_profile_id: string }
         Returns: number
       }
+      cancel_pot: {
+        Args: { p_pot_id: string }
+        Returns: {
+          achieved_at: string | null
+          created_at: string
+          created_by: string | null
+          family_id: string
+          fulfilled_at: string | null
+          fulfilled_by: string | null
+          goal_points: number
+          id: string
+          is_active: boolean
+          name: string
+          reward_text: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "family_pots"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       claim_occurrence: {
         Args: { p_occurrence_id: string }
         Returns: {
@@ -1748,6 +2189,29 @@ export type Database = {
           path: string
         }[]
       }
+      close_auction: {
+        Args: { p_auction_id: string }
+        Returns: {
+          closed_at: string | null
+          closes_at: string
+          created_at: string
+          created_by: string
+          family_id: string
+          id: string
+          opens_at: string
+          reward_id: string
+          start_points: number
+          status: Database["public"]["Enums"]["auction_status"]
+          winner_id: string | null
+          winning_bid: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "auctions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       complete_occurrence: {
         Args: { p_occurrence_id: string; p_photo_path?: string }
         Returns: {
@@ -1787,6 +2251,8 @@ export type Database = {
           created_at: string
           created_by: string | null
           family_id: string
+          fulfilled_at: string | null
+          fulfilled_by: string | null
           goal_points: number
           id: string
           is_active: boolean
@@ -1907,6 +2373,8 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      delete_family: { Args: { p_confirmation: string }; Returns: string[] }
+      export_family: { Args: never; Returns: Json }
       fail_storage_purge: {
         Args: { p_error: string; p_ids: number[] }
         Returns: number
@@ -1921,6 +2389,28 @@ export type Database = {
           role: Database["public"]["Enums"]["member_role"]
         }[]
       }
+      fulfil_pot: {
+        Args: { p_pot_id: string }
+        Returns: {
+          achieved_at: string | null
+          created_at: string
+          created_by: string | null
+          family_id: string
+          fulfilled_at: string | null
+          fulfilled_by: string | null
+          goal_points: number
+          id: string
+          is_active: boolean
+          name: string
+          reward_text: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "family_pots"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       generate_task_occurrences: {
         Args: { p_horizon_days?: number; p_task_id: string }
         Returns: number
@@ -1928,6 +2418,23 @@ export type Database = {
       pin_failed: { Args: { p_profile: string }; Returns: number }
       pin_gate: { Args: { p_profile: string }; Returns: number }
       pin_succeeded: { Args: { p_profile: string }; Returns: undefined }
+      place_bid: {
+        Args: { p_auction_id: string; p_points: number }
+        Returns: {
+          auction_id: string
+          created_at: string
+          family_id: string
+          id: string
+          points: number
+          profile_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "auction_bids"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       purchase_reward: {
         Args: { p_reward_id: string }
         Returns: {
@@ -2047,6 +2554,7 @@ export type Database = {
     }
     Enums: {
       assignment_mode: "fixed" | "rotation" | "open" | "all_members"
+      auction_status: "open" | "closed" | "cancelled"
       effect_type:
         | "chore_pass"
         | "double_points"
@@ -2081,6 +2589,7 @@ export type Database = {
         | "pot_contribution"
         | "manual_adjustment"
         | "auction"
+        | "pot_refund"
       purchase_status:
         | "pending"
         | "approved"
@@ -2226,6 +2735,7 @@ export const Constants = {
   public: {
     Enums: {
       assignment_mode: ["fixed", "rotation", "open", "all_members"],
+      auction_status: ["open", "closed", "cancelled"],
       effect_type: [
         "chore_pass",
         "double_points",
@@ -2262,6 +2772,7 @@ export const Constants = {
         "pot_contribution",
         "manual_adjustment",
         "auction",
+        "pot_refund",
       ],
       purchase_status: [
         "pending",

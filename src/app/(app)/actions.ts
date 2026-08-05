@@ -146,6 +146,19 @@ export async function decidePurchase(
   return { ok: approve ? "Accordée." : "Refusée, points remboursés." };
 }
 
+export async function placeBid(auctionId: string, points: number): Promise<Result> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("place_bid", {
+    p_auction_id: auctionId,
+    p_points: points,
+  });
+  if (error) return fail(error.message);
+
+  revalidatePath("/boutique");
+  // Rien n'est débité à la mise : le solde affiché ailleurs ne bouge pas.
+  return { ok: "Mise enregistrée." };
+}
+
 export async function contributeToPot(potId: string, points: number): Promise<Result> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("contribute_to_pot", {

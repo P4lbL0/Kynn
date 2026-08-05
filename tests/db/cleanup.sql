@@ -5,8 +5,14 @@ delete from public.families
  where id in (
    'f0000000-0000-4000-8000-000000000001',
    'f0000000-0000-4000-8000-000000000002',
-   'f0000000-0000-4000-8000-000000000003'
+   'f0000000-0000-4000-8000-000000000003',
+   'f0000000-0000-4000-8000-000000000004',
+   'f0000000-0000-4000-8000-000000000005',
+   'f0000000-0000-4000-8000-000000000006',
+   'f0000000-0000-4000-8000-000000000007'
  );
+
+delete from public.storage_purge_queue where path like 'rgpd-test/%' or path like 'purge-test/%';
 
 delete from auth.users where email like 'test-kynn-%';
 

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { memberPassword } from "@/lib/domain/member-pin";
+import { SITE_URL } from "@/lib/site";
 
 export type ActionState = { error?: string; ok?: string };
 
@@ -32,10 +33,13 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { data: { first_name: parsed.data.firstName } },
+    options: {
+      data: { first_name: parsed.data.firstName },
+      emailRedirectTo: new URL("/auth/confirmation", SITE_URL).toString(),
+    },
   });
 
   if (error) {
@@ -47,7 +51,40 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     };
   }
 
+  // Supabase ne rend pas de session quand la confirmation d'adresse est exigée.
+  // Le code traite les deux cas : le jour où le réglage mailer_autoconfirm passe
+  // à false sur le projet, l'écran d'attente s'intercale sans rien à modifier.
+  if (!data.session) {
+    redirect(`/verifier-email?adresse=${encodeURIComponent(parsed.data.email)}`);
+  }
+
   redirect("/bienvenue");
+}
+
+export async function resendConfirmation(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const adresse = z.string().trim().email().safeParse(formData.get("adresse"));
+  if (!adresse.success) return { error: "Adresse e-mail invalide." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: adresse.data,
+    options: { emailRedirectTo: new URL("/auth/confirmation", SITE_URL).toString() },
+  });
+
+  // Un message identique quoi qu'il arrive : dire « cette adresse est inconnue »
+  // transformerait cet écran en outil pour savoir qui a un compte chez nous.
+  if (error && error.status !== 429) {
+    return { ok: "Si un compte attend une confirmation, le lien vient d'être renvoyé." };
+  }
+  if (error) {
+    return { error: "Trop de demandes d'affilée. Réessayez dans quelques minutes." };
+  }
+
+  return { ok: "Lien renvoyé. Pensez à regarder dans les indésirables." };
 }
 
 const SignInSchema = z.object({

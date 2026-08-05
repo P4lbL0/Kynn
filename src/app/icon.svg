@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Kynn">
+  <!--
+    Trois places, un seul tour actif : la rotation, qui est ce que Kynn fait de
+    singulier. Le point jade reprend le repère de marque du site (.mark .dot).
+
+    Les trois points tiennent dans le cercle central de 80 % exigé par le
+    format « maskable » d'Android : rayon max 204, ici 118 + 52 = 170.
+  -->
+  <rect width="512" height="512" rx="114" fill="#070D0C"/>
+  <circle cx="256" cy="138" r="52" fill="#3ED8C0"/>
+  <circle cx="358" cy="315" r="52" fill="#2C3B38"/>
+  <circle cx="154" cy="315" r="52" fill="#2C3B38"/>
+</svg>

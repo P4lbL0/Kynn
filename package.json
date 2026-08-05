@@ -12,7 +12,7 @@
     "db:push": "powershell -ExecutionPolicy Bypass -File scripts/with-env.ps1 supabase db push",
     "db:types": "powershell -ExecutionPolicy Bypass -File scripts/gen-types.ps1",
     "check:env": "node scripts/check-env.mjs",
-    "test:db": "node scripts/sql.mjs --file tests/db/rotation.sql && node scripts/sql.mjs --file tests/db/points.sql && node scripts/sql.mjs --file tests/db/effets.sql && node scripts/sql.mjs --file tests/db/purge.sql && node scripts/sql.mjs --file tests/db/cleanup.sql",
+    "test:db": "node scripts/sql.mjs --file tests/db/rotation.sql && node scripts/sql.mjs --file tests/db/points.sql && node scripts/sql.mjs --file tests/db/effets.sql && node scripts/sql.mjs --file tests/db/cagnottes.sql && node scripts/sql.mjs --file tests/db/encheres.sql && node scripts/sql.mjs --file tests/db/rgpd.sql && node scripts/sql.mjs --file tests/db/purge.sql && node scripts/sql.mjs --file tests/db/cleanup.sql",
     "test:e2e": "node tests/e2e/parcours.mjs",
     "test:http": "node tests/e2e/http.mjs"
   },

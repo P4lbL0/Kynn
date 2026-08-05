@@ -597,7 +597,7 @@ L'escalade est indispensable : sans elle, un parent absent gèle la file et l'ap
 
 ## 6. Économie de points
 
-Le risque numéro un du produit est l'effondrement de l'économie. Trois garde-fous.
+Le risque numéro un du produit est l'effondrement de l'économie. Trois garde-fous, **tous les trois en place** depuis les migrations 0031 et 0032.
 
 **a) Calibrage automatique.** Le taux de gain réel par enfant est calculable :
 
@@ -610,14 +610,14 @@ where o.status = 'validated'
 group by 1,2;
 ```
 
-À la création d'une récompense, l'admin affiche : *« au rythme actuel, Léa mettra 11 jours à se l'offrir »*. Un parent qui voit « 4 mois » corrige le prix de lui-même. C'est plus efficace qu'une contrainte.
+La vue réelle part des **profils** et non des occurrences, avec `security_invoker = on` : un enfant qui n'a encore rien validé doit apparaître à zéro, pas disparaître de l'écran du parent. Elle expose aussi `points_per_day`, dont `/admin/boutique` tire *« au rythme actuel, Léa mettra 11 jours à se l'offrir »* pendant que le parent saisit le coût. Un parent qui voit « 4 mois » corrige le prix de lui-même. C'est plus efficace qu'une contrainte.
 
-**b) Enveloppe mensuelle.** `family_settings.monthly_point_budget` : la somme des points distribuables par les tâches actives du mois est affichée en permanence dans l'admin, avec alerte au dépassement. Non bloquante, informative.
+**b) Enveloppe mensuelle.** `family_settings.monthly_point_budget` : la somme des points distribuables par les occurrences déjà planifiées du mois est affichée sur `/admin`, avec alerte au dépassement. Non bloquante, informative — un parent doit pouvoir dépasser son enveloppe sans que l'application l'en empêche.
 
 **c) Puits de points.** Une économie a besoin de dépenses. Trois puits fournis en standard :
 - boutique classique ;
-- **cagnotte familiale** (`family_pots`) : chacun peut y verser des points, la récompense est collective. C'est le seul contrepoids à la compétition entre frères et sœurs, et c'est ce qui rend l'app acceptable dans une fratrie nombreuse ;
-- **enchère mensuelle** : une récompense rare mise aux enchères, le meilleur solde l'emporte, les points sont brûlés. Régule l'inflation automatiquement.
+- **cagnotte familiale** (`family_pots`) : chacun peut y verser des points, la récompense est collective. C'est le seul contrepoids à la compétition entre frères et sœurs, et c'est ce qui rend l'app acceptable dans une fratrie nombreuse. Deux fins possibles, toutes deux explicites : `fulfil_pot()` quand la famille a eu sa récompense — les points sont consommés — et `cancel_pot()` sinon, qui **rembourse intégralement chaque contributeur**. Une cagnotte abandonnée sans remboursement, et plus personne ne verse jamais ;
+- **enchère mensuelle** (`auctions`, `auction_bids`) : une récompense rare mise aux enchères, les points du gagnant sont brûlés. Deux règles portent tout le mécanisme : **miser ne débite pas** — un enfant dont les points seraient bloqués une semaine ne miserait plus — et si le meilleur enchérisseur n'a plus les points à la clôture, **on descend au suivant** au lieu de creuser un solde négatif. La clôture est automatique (`kynn-close-auctions`, chaque nuit).
 
 **Conversion en euros.** `allow_points_to_currency = false` par défaut. Si activée : `points_per_currency_unit` (100 pts = 1 €), plafond mensuel par enfant, chaque conversion crée simultanément une `point_transactions` négative et une `budget_transactions` sur l'enveloppe de l'enfant, dans **une seule transaction Postgres**. Réservé à la V2 puisqu'il dépend du module budget ; l'enum et le réglage sont posés dès la V1 pour éviter une migration de type.
 
@@ -817,7 +817,7 @@ Les photos de preuve sont purgées automatiquement après `photo_retention_days`
 - **Minimisation.** Aucun e-mail, aucun téléphone, aucune photo de visage pour les enfants. Prénom, date de naissance, PIN. C'est tout.
 - **Photos de preuve.** Purge automatique à 30 jours, bucket privé, URL signées courtes, jamais servies par le CDN public.
 - **Données de santé.** Les rendez-vous médicaux sont restreints par défaut aux participants et aux parents, avec un avertissement à la saisie.
-- **Droits.** Export JSON complet d'une famille et suppression en cascade, tous deux exposés dans les réglages parent, pas seulement sur demande par e-mail.
+- **Droits.** Export JSON complet d'une famille et suppression en cascade, tous deux exposés dans les réglages parent, pas seulement sur demande par e-mail. Faits en migration 0033 : `export_family()` et `delete_family(text)`, réservées au parent à l'origine du foyer, page `/admin/donnees`. La suppression exige de recopier le nom du foyer et ne laisse **aucune trace**, journal d'audit compris — une ligne « ce foyer a été supprimé » contredirait la promesse. Les photos encore stockées partent en file de purge par le trigger de la 0027.
 - **Documents à produire.** Politique de confidentialité, CGU, registre des traitements, mention de sous-traitance Supabase et Vercel.
 
 ---
@@ -853,6 +853,13 @@ Appliquées sur `zoocetikwcmxyirgzlni` :
 20260804122400_pin_rpc_public.sql          portillon PIN déplacé dans public (PostgREST)
 20260804122500_admin_rpc.sql               add_member, set_task_rotation, façade du moteur
 20260804122600_fix_enum_casts.sql          correctif : CASE non transtypé vers les enums
+20260804122700_storage_purge.sql           file de suppression des objets Storage, alimentée par trigger
+20260804122800_effets_consommes.sql        defer, swap_token et inspection_immunity réellement débités
+20260804122900_respond_swap_cast.sql       correctif : la 0028 avait effacé le transtypage de la 0026
+20260804123000_point_reason_pot_refund.sql motif de grand livre « pot_refund », seul dans sa migration
+20260804123100_calibrage_et_cagnottes.sql  vue earning_rate, fulfil_pot, cancel_pot avec remboursement
+20260804123200_encheres.sql                auctions, auction_bids, place_bid, close_auction, job nocturne
+20260804123300_rgpd.sql                    export_family et delete_family
 ```
 
 Règle : une migration par sujet, jamais de modification d'un fichier déjà appliqué, un `down` documenté en commentaire. Les deux correctifs 0017 et 0018 illustrent la règle : les défauts trouvés par les tests ont donné lieu à des migrations correctives et non à une réécriture des fichiers déjà poussés.
@@ -863,16 +870,22 @@ Règle : une migration par sujet, jamais de modification d'un fichier déjà app
 |---|---|
 | `tests/db/rotation.sql` | rotation nue, pass, substitution, dettes, remboursement, équité de charge |
 | `tests/db/points.sql` | déclaration, refus de validation par un enfant, validation parent, points et prime, grand livre, consommation du pass |
+| `tests/db/effets.sql` | report, jeton d'échange, immunité : 17 contrôles, autant sur les débits que sur les **non-débits** |
+| `tests/db/cagnottes.sql` | contribution, objectif atteint, cagnotte honorée, annulation avec remboursement, vue de calibrage : 15 contrôles |
+| `tests/db/encheres.sql` | mise plancher, surenchère, solde qui fond entre la mise et la clôture, points brûlés : 13 contrôles |
+| `tests/db/rgpd.sql` | export réservé au propriétaire, suppression en cascade, photos mises en file, foyer voisin intact : 12 contrôles |
+| `tests/db/purge.sql` | mise en file des photos expirées |
 | `tests/db/cleanup.sql` | purge des jeux de test |
 | `tests/e2e/parcours.mjs` | parcours applicatif complet avec de vraies sessions : 29 contrôles |
 | `tests/e2e/http.mjs` | rendu des pages publiques et garde des routes protégées : 14 contrôles |
 
 Les tests SQL simulent de vrais jetons en posant `request.jwt.claims`, exactement comme le fait PostgREST. Le parcours `parcours.mjs` va plus loin : il utilise de véritables sessions Supabase et exerce autant ce qui doit réussir que **ce qui doit échouer** — un enfant qui tente de valider, de s'attribuer des points, de créer une tâche, de lire le grand livre d'un autre, ou un foyer qui tente de voir les données d'un autre.
 
-**Deux défauts trouvés par ces tests, non détectables à la relecture :**
+**Trois défauts trouvés par ces tests, non détectables à la relecture :**
 
 - `tests/db/rotation.sql` a mesuré une répartition de 4 / 2 / 3 au lieu de 3 / 3 / 3 alors même que le registre était correctement soldé (migrations 0017 et 0018).
 - `tests/e2e/parcours.mjs` a révélé que `purchase_reward`, `decide_purchase` et `respond_swap` échouaient toutes avec *« column status is of type purchase_status but expression is of type text »* : un `case when … then 'pending' else 'approved' end` produit du `text`, le contexte de la colonne ne traversant pas le CASE. **La boutique était intégralement inopérante**, et aucun test SQL ne pouvait le montrer puisque ces chemins n'étaient exercés que depuis l'application (migration 0026).
+- `tests/db/effets.sql` a montré que la migration 0028, en reprenant `respond_swap` pour y brancher le débit du jeton d'échange, était repartie du texte de la 0016 et avait **effacé le correctif de la 0026** qu'elle ne pouvait pas voir. D'où la règle du §12 : reprendre une fonction, c'est repartir de sa dernière définition appliquée (migration 0029).
 
 ---
 
@@ -968,7 +981,11 @@ Hors périmètre, définitivement : agrégation bancaire (réglementée, payante
 5. **Photos de preuve** activées par défaut ou non. Mon avis : désactivées par défaut, activables tâche par tâche.
 6. **Familles recomposées et garde alternée.** Non traité en V1, chemin de migration documenté au §3.1.
 
-7. **Confirmation d'adresse e-mail désactivée — à rétablir avant le lancement.** `mailer_autoconfirm` est actuellement à `true` sur le projet, pour que l'inscription fonctionne de bout en bout sans dépendre du SMTP de démonstration de Supabase (limité à quelques envois par heure). Conséquence : n'importe qui peut créer un compte avec une adresse qu'il ne possède pas. Ce n'est pas acceptable en production. Il faut, avant ouverture au public : configurer un vrai fournisseur SMTP, repasser `mailer_autoconfirm` à `false`, et ajouter l'écran « vérifiez votre boîte mail » entre l'inscription et la création du foyer.
+7. **Confirmation d'adresse e-mail désactivée — un réglage à basculer avant le lancement.** `mailer_autoconfirm` est encore à `true` sur le projet, pour que l'inscription fonctionne de bout en bout sans dépendre du SMTP de démonstration de Supabase (limité à quelques envois par heure). Conséquence : n'importe qui peut créer un compte avec une adresse qu'il ne possède pas. Ce n'est pas acceptable en production.
+
+   **Le code, lui, est prêt.** `signUp` regarde si Supabase a rendu une session : quand la confirmation est exigée, il n'y en a pas, et le parent est envoyé sur `/verifier-email` — écran d'attente avec renvoi du lien. La route `/auth/confirmation` échange le `token_hash` contre une session via `verifyOtp`, puis enchaîne sur `/bienvenue`. Les deux chemins coexistent, donc rien ne casse aujourd'hui.
+
+   Il reste **deux gestes hors du dépôt** : configurer un vrai fournisseur SMTP, et repasser `mailer_autoconfirm` à `false`. Vérifier au passage que l'URL de redirection autorisée du projet couvre `/auth/confirmation`.
 
 ---
 

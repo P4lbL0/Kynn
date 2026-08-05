@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireParent } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { shortDate, timeOfDay } from "@/lib/domain/dates";
+import { monthBounds, shortDate, timeOfDay, todayInTimezone } from "@/lib/domain/dates";
 import { PurchaseCard, ReviewCard } from "./review-card";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +10,7 @@ export const metadata = { title: "Espace parent" };
 export default async function AdminPage() {
   const { family, settings } = await requireParent();
   const supabase = await createClient();
+  const [moisDebut, moisFin] = monthBounds(todayInTimezone(family.timezone));
 
   const [{ data: pendingOcc }, { data: purchases }, { data: debts }, { data: members }] =
     await Promise.all([
@@ -31,16 +32,26 @@ export default async function AdminPage() {
       supabase.from("profiles").select("id, first_name, role, is_active"),
     ]);
 
+  // Enveloppe mensuelle (§6b) : ce que les occurrences déjà planifiées ce mois-ci
+  // peuvent distribuer, primes de substitution exclues.
+  const { data: moisOcc } = await supabase
+    .from("task_occurrences")
+    .select("task_id")
+    .gte("scheduled_for", moisDebut)
+    .lte("scheduled_for", moisFin)
+    .limit(3000);
+
   const taskIds = [...new Set((pendingOcc ?? []).map((o) => o.task_id))];
   const rewardIds = [...new Set((purchases ?? []).map((p) => p.reward_id))];
   const debtTaskIds = [...new Set((debts ?? []).map((d) => d.task_id).filter(Boolean))] as string[];
+  const moisTaskIds = [...new Set((moisOcc ?? []).map((o) => o.task_id))];
 
   const [{ data: tasks }, { data: rewards }] = await Promise.all([
-    [...taskIds, ...debtTaskIds].length
+    [...taskIds, ...debtTaskIds, ...moisTaskIds].length
       ? supabase
           .from("tasks")
           .select("id, title, points")
-          .in("id", [...new Set([...taskIds, ...debtTaskIds])])
+          .in("id", [...new Set([...taskIds, ...debtTaskIds, ...moisTaskIds])])
       : Promise.resolve({ data: [] as { id: string; title: string; points: number }[] }),
     rewardIds.length
       ? supabase.from("rewards").select("id, title").in("id", rewardIds)
@@ -50,6 +61,14 @@ export default async function AdminPage() {
   const taskById = new Map((tasks ?? []).map((t) => [t.id, t]));
   const rewardById = new Map((rewards ?? []).map((r) => [r.id, r]));
   const nameById = new Map((members ?? []).map((m) => [m.id, m.first_name]));
+
+  const distribuable = (moisOcc ?? []).reduce(
+    (somme, o) => somme + (taskById.get(o.task_id)?.points ?? 0),
+    0,
+  );
+  const enveloppe = settings.monthly_point_budget;
+  const depassement = enveloppe > 0 && distribuable > enveloppe;
+  const partEnveloppe = enveloppe > 0 ? Math.min(100, (distribuable * 100) / enveloppe) : 0;
 
   const reviews = (pendingOcc ?? []).flatMap((o) => {
     const task = taskById.get(o.task_id);
@@ -84,13 +103,48 @@ export default async function AdminPage() {
         </span>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 20 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 20 }}>
         <Link href="/admin/taches" className="btn">
           Tâches
         </Link>
         <Link href="/admin/membres" className="btn">
           Membres
         </Link>
+        <Link href="/admin/boutique" className="btn">
+          Boutique
+        </Link>
+      </div>
+
+      <div style={{ marginTop: 8 }}>
+        <Link href="/admin/donnees" className="btn block">
+          Mes données et suppression du foyer
+        </Link>
+      </div>
+
+      <div className="group-label">Enveloppe du mois</div>
+      <div className="card">
+        <div className="row-between">
+          <span style={{ fontSize: 14, color: "var(--ink-2)" }}>Points distribuables</span>
+          <span
+            className="tnum"
+            style={{ fontSize: 22, fontWeight: 400, color: depassement ? "var(--warn)" : undefined }}
+          >
+            {distribuable} / {enveloppe}
+          </span>
+        </div>
+        <div className="meter">
+          <i
+            style={{
+              width: `${partEnveloppe}%`,
+              background: depassement ? "var(--warn)" : undefined,
+            }}
+          />
+        </div>
+        <p style={{ fontSize: 12.5, color: "var(--ink-3)", marginTop: 10, lineHeight: 1.5 }}>
+          {depassement
+            ? "Les tâches planifiées ce mois-ci distribuent plus que votre enveloppe. Rien ne vous en empêche : c'est une alerte, pas une limite. Mais si la boutique ne suit pas, les points perdront leur valeur."
+            : "Somme des points que les tâches déjà planifiées ce mois-ci peuvent rapporter, primes de remplacement exclues."}
+        </p>
       </div>
 
       {reviews.length > 0 ? (
