@@ -7,7 +7,19 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { memberEmail, memberPassword } from "@/lib/domain/member-pin";
+import { getSession } from "@/lib/session";
+import { pousserEnAttente } from "@/lib/push/envoi";
 import type { ActionState } from "@/app/(auth)/actions";
+
+/**
+ * Vide la file de notifications du foyer après une écriture réussie. Même rôle
+ * que dans les actions de l'espace membre : les RPC écrivent, personne
+ * n'envoie. L'envoi ne peut pas faire échouer l'action qui vient de réussir.
+ */
+async function pousser(): Promise<void> {
+  const session = await getSession();
+  if (session) await pousserEnAttente(session.family.id);
+}
 
 /* ------------------------------------------------------------- Membres */
 
@@ -389,6 +401,8 @@ export async function fulfilPot(potId: string): Promise<ActionState> {
   const { error } = await supabase.rpc("fulfil_pot", { p_pot_id: potId });
   if (error) return { error: error.message };
 
+  await pousser();
+
   revalidatePath("/admin/boutique");
   revalidatePath("/boutique");
   return { ok: "Cagnotte honorée, toute la famille est prévenue." };
@@ -398,6 +412,8 @@ export async function cancelPot(potId: string): Promise<ActionState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("cancel_pot", { p_pot_id: potId });
   if (error) return { error: error.message };
+
+  await pousser();
 
   revalidatePath("/admin/boutique");
   revalidatePath("/boutique");
@@ -457,6 +473,8 @@ export async function closeAuction(auctionId: string): Promise<ActionState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("close_auction", { p_auction_id: auctionId });
   if (error) return { error: error.message };
+
+  await pousser();
 
   revalidatePath("/admin/boutique");
   revalidatePath("/boutique");
@@ -543,7 +561,80 @@ export async function grantPoints(
   });
   if (error) return { error: error.message };
 
+  await pousser();
+
   revalidatePath("/admin/membres");
   revalidatePath("/moi");
   return { ok: `${parsed.data.points} points offerts.` };
+}
+
+/* ------------------------------------------------------ Réglages du foyer */
+
+const SettingsSchema = z.object({
+  familyName: z.string().trim().min(1, "Le nom du foyer est obligatoire.").max(60),
+  accentHex: z
+    .string()
+    .trim()
+    .regex(/^#[0-9A-Fa-f]{6}$/, "La couleur doit être un code hexadécimal, par exemple #0B9A88."),
+  monthlyBudget: z.coerce.number().int().min(0).max(100000),
+  substitutionPct: z.coerce.number().int().min(0).max(200),
+  photoRetentionDays: z.coerce.number().int().min(1).max(365),
+});
+
+/**
+ * Réglages du foyer. Deux tables, deux écritures : le nom vit sur `families`,
+ * le reste sur `family_settings`. Aucune RPC ici — les deux tables portent une
+ * policy d'écriture réservée aux parents du foyer, et rien dans ces champs ne
+ * déplace de points.
+ *
+ * On ne stocke que la teinte brute choisie : les variantes claires, sombres et
+ * le texte posé dessus sont dérivés à l'affichage (lib/domain/accent.ts).
+ */
+export async function updateFamilySettings(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const parsed = SettingsSchema.safeParse({
+    familyName: formData.get("familyName"),
+    accentHex: formData.get("accentHex"),
+    monthlyBudget: formData.get("monthlyBudget"),
+    substitutionPct: formData.get("substitutionPct"),
+    photoRetentionDays: formData.get("photoRetentionDays"),
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Session expirée." };
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("family_id")
+    .eq("id", user.id)
+    .single();
+  if (!profile) return { error: "Foyer introuvable." };
+
+  const { error: erreurFoyer } = await supabase
+    .from("families")
+    .update({ name: parsed.data.familyName })
+    .eq("id", profile.family_id);
+  if (erreurFoyer) return { error: erreurFoyer.message };
+
+  const { error: erreurReglages } = await supabase
+    .from("family_settings")
+    .update({
+      accent_hex: parsed.data.accentHex.toUpperCase(),
+      monthly_point_budget: parsed.data.monthlyBudget,
+      substitution_bonus_pct: parsed.data.substitutionPct,
+      photo_retention_days: parsed.data.photoRetentionDays,
+    })
+    .eq("family_id", profile.family_id);
+  if (erreurReglages) return { error: erreurReglages.message };
+
+  // L'accent est injecté par la mise en page de l'application : tout l'espace
+  // connecté change de couleur, pas seulement cette page.
+  revalidatePath("/", "layout");
+  return { ok: "Réglages enregistrés." };
 }

@@ -472,6 +472,18 @@ create table push_subscriptions (
 );
 ```
 
+**Envoi (implémenté).** Les RPC n'envoient rien : elles écrivent une ligne par `app.notify()`. Trois modules côté application font le reste, sans aucune dépendance ajoutée — `web-push` ferait la même chose, mais node:crypto sait signer sur courbe elliptique et chiffrer en AES-GCM :
+
+- `src/lib/push/vapid.ts` — jeton d'autorisation ES256 (RFC 8292). La clé privée est reconstruite depuis les 32 octets bruts de l'environnement, la clé publique **recalculée** plutôt que lue : deux valeurs à garder cohérentes dans un `.env` sont une valeur de trop. Piège : ES256 exige une signature `ieee-p1363`, pas l'enveloppe DER que Node produit par défaut.
+- `src/lib/push/chiffrement.ts` — chiffrement du contenu (RFC 8291, `aes128gcm`). Le service de push ne doit pas lire ce qu'il transporte : un titre de notification nomme un enfant et dit ce qu'il a fait.
+- `src/lib/push/envoi.ts` — vidage de la file. La réservation est atomique (`update … where pushed_at is null returning`), sans quoi deux onglets ouverts feraient sonner deux fois. Un abonnement qui répond 404 ou 410 est supprimé sur place.
+
+Deux déclencheurs : les Server Actions vident la file du **foyer courant** juste après une écriture réussie — une validation sonne dans la seconde — et `/api/cron/push` la vide **tous foyers confondus** chaque matin, pour ramasser ce que les jobs `pg_cron` de la nuit ont produit. Une notification de plus de douze heures n'est jamais poussée : on ne réveille personne pour hier.
+
+Le consentement est l'abonnement lui-même, demandé depuis `/moi` et jamais au premier chargement — un refus navigateur ne se rattrape pas. Se désabonner **supprime** la ligne.
+
+`tests/e2e/push.mjs` déchiffre réellement le message en refaisant le travail du navigateur, et vérifie la signature avec la clé publique déclarée. C'est la seule partie du projet dont une erreur ne laisserait aucune trace côté serveur : le service de push accepte, l'appareil rejette en silence.
+
 ### 3.10 Journal d'audit
 
 ```sql
@@ -860,6 +872,7 @@ Appliquées sur `zoocetikwcmxyirgzlni` :
 20260804123100_calibrage_et_cagnottes.sql  vue earning_rate, fulfil_pot, cancel_pot avec remboursement
 20260804123200_encheres.sql                auctions, auction_bids, place_bid, close_auction, job nocturne
 20260804123300_rgpd.sql                    export_family et delete_family
+20260804123400_adjust_points_cast.sql      correctif : le CASE d'adjust_points, oublié par la 0026
 ```
 
 Règle : une migration par sujet, jamais de modification d'un fichier déjà appliqué, un `down` documenté en commentaire. Les deux correctifs 0017 et 0018 illustrent la règle : les défauts trouvés par les tests ont donné lieu à des migrations correctives et non à une réécriture des fichiers déjà poussés.
@@ -877,6 +890,7 @@ Règle : une migration par sujet, jamais de modification d'un fichier déjà app
 | `tests/db/purge.sql` | mise en file des photos expirées |
 | `tests/db/cleanup.sql` | purge des jeux de test |
 | `tests/e2e/parcours.mjs` | parcours applicatif complet avec de vraies sessions : 29 contrôles |
+| `tests/e2e/push.mjs` | déchiffrement réel du message poussé, signature VAPID vérifiée : 12 contrôles |
 | `tests/e2e/http.mjs` | rendu des pages publiques et garde des routes protégées : 14 contrôles |
 
 Les tests SQL simulent de vrais jetons en posant `request.jwt.claims`, exactement comme le fait PostgREST. Le parcours `parcours.mjs` va plus loin : il utilise de véritables sessions Supabase et exerce autant ce qui doit réussir que **ce qui doit échouer** — un enfant qui tente de valider, de s'attribuer des points, de créer une tâche, de lire le grand livre d'un autre, ou un foyer qui tente de voir les données d'un autre.
@@ -893,7 +907,9 @@ Les tests SQL simulent de vrais jetons en posant `request.jwt.claims`, exactemen
 
 État au 4 août 2026 : **lots 0 à 6 livrés et testés.** Base de données complète (schéma, RLS, moteur, RPC, jobs, Storage, amorçage) ; application Next.js branchée dessus, avec authentification parent et enfant, écran du jour, calendrier, boutique, espace personnel, espace parent, pages publiques et tarifs. Build de production vert, 29 contrôles de parcours et 14 contrôles HTTP au vert.
 
-Restent : notifications push et mode hors ligne (lot 7), passe de finition et accessibilité (lot 8), marque (lot 9), module budget (V2).
+**Lot 7 livré le 5 août 2026** : notifications push complètes (§3.9), service worker, page hors ligne, réglage par appareil dans `/moi`, cron de rattrapage. Le mode hors ligne s'arrête volontairement à une page d'attente : mettre en cache les tâches d'un enfant, c'est les laisser lisibles à qui prend le téléphone après lui, et l'appareil est souvent partagé dans une fratrie. Le cache est de toute façon vidé à l'arrivée sur `/connexion`.
+
+Restent : passe de finition et accessibilité (lot 8), marque (lot 9), module budget (V2).
 
 | Lot | Contenu | Sortie attendue |
 |---|---|---|

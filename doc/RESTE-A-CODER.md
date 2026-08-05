@@ -201,33 +201,37 @@ moment : transaction de points négative et écriture sur l'enveloppe de l'enfan
 
 ---
 
-## LOT C — Notifications et hors ligne *(lot 7 du séquencement)*
+## LOT C — Notifications et hors ligne — ✅ FAIT *(5 août 2026)*
 
-Le socle est posé : table `notifications`, table `push_subscriptions`, clés VAPID
-dans l'environnement, helper `app.notify()` appelé par toutes les RPC — y compris
-les nouvelles : report, échange, cagnotte honorée ou annulée, enchère dépassée ou
-remportée. **Rien n'envoie.**
+Aucune dépendance ajoutée : `node:crypto` signe en ES256 et chiffre en AES-GCM.
+Détail dans `ARCHITECTURE.md` §3.9.
 
-À construire : l'abonnement côté navigateur (service worker, demande de
-permission au bon moment, pas au premier chargement), une route d'envoi qui
-signe en VAPID, un digest quotidien, et une purge des abonnements morts. Le
-service worker donne aussi le mode hors ligne : mettre en cache la vue du jour
-pour qu'un enfant sans réseau voie quand même ses tâches.
+- `src/lib/push/vapid.ts`, `chiffrement.ts`, `envoi.ts` — jeton RFC 8292,
+  chiffrement RFC 8291, vidage de la file avec réservation atomique.
+- `public/sw.js` — affichage, clic qui réutilise une fenêtre ouverte, repli
+  hors ligne, message `kynn:oublier` qui vide les caches.
+- `/moi` → réglage par appareil : activation, essai, désactivation. La demande
+  de permission n'a lieu qu'au clic, jamais au chargement.
+- Envoi immédiat depuis les Server Actions (foyer courant), rattrapage par
+  `/api/cron/push` à 7 h (tous foyers), déclaré dans `vercel.json`.
+- `npm run test:push` — 12 contrôles, dont le déchiffrement réel du message.
 
-Attention au consentement : la politique de confidentialité déclare les
-notifications comme reposant sur le consentement, révocable. Il faut donc un
-vrai réglage de désabonnement, et supprimer la ligne `push_subscriptions`
-correspondante.
+**Le hors ligne s'arrête à une page d'attente**, et c'est une décision, pas un
+oubli : mettre en cache la vue du jour d'un enfant, c'est la laisser lisible à
+qui prend le téléphone après lui. Le cache est vidé à l'arrivée sur `/connexion`.
 
-Attention aussi à la signature VAPID : elle demande de la cryptographie sur
-courbe elliptique. `node:crypto` sait le faire, mais c'est le premier endroit du
-projet où l'on sera tenté d'ajouter `web-push` en dépendance. Regarder d'abord ce
-que `crypto.subtle` permet.
+Reste possible plus tard : un digest quotidien groupé (aujourd'hui chaque
+notification part seule), et une purge des abonnements jamais joints depuis
+plusieurs mois — les morts sont déjà supprimés au premier 404 ou 410.
 
 ---
 
 ## LOT D — Finition et accessibilité *(lot 8)*
 
+- La **couleur du foyer** est réglable depuis `/admin/reglages` (page ajoutée le
+  5 août, avec le nom du foyer, l'enveloppe mensuelle, la prime de remplacement
+  et la rétention des photos). Elle était stockée et appliquée depuis la
+  migration 0022, mais aucun écran ne permettait de la changer.
 - Parcourir l'application au clavier seul : les cibles de 44 px sont respectées,
   le focus visible existe, mais rien n'a été audité sérieusement. Les boutons
   secondaires ajoutés au lot A (« Reporter », « Échanger », mises, actions de
@@ -247,11 +251,11 @@ que `crypto.subtle` permet.
 ## Ordre recommandé
 
 1. **Chapitre 1**, points 1 à 3 — quelques minutes chacun, et deux promesses
-   publiques deviennent vraies.
-2. **Lot C** — les notifications, parce que tout le reste les appelle déjà et
-   qu'aucune n'arrive.
-3. **Lot D** — accessibilité et parcours e2e.
-4. Ensuite seulement, le module budget V2.
+   publiques deviennent vraies. `CRON_SECRET` sert désormais à **deux** crons :
+   sans elle, ni les photos ne sont purgées, ni les notifications de la nuit ne
+   partent.
+2. **Lot D** — accessibilité et parcours e2e.
+3. Ensuite seulement, le module budget V2.
 
 ## Ce qu'il ne faut pas faire
 

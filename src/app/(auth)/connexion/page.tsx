@@ -4,6 +4,7 @@ import Link from "next/link";
 import { use, useActionState } from "react";
 import { AuthShell } from "@/components/auth-shell";
 import { FormMessage, SubmitButton } from "@/components/form";
+import { ServiceWorkerForget } from "@/components/service-worker";
 import { signIn, type ActionState } from "../actions";
 
 const ERREURS: Record<string, string> = {
@@ -32,6 +33,8 @@ export default function ConnexionPage({
         </>
       }
     >
+      <ServiceWorkerForget />
+
       <form action={action}>
         <FormMessage error={state.error ?? (erreur ? ERREURS[erreur] : undefined)} />
         <input type="hidden" name="suite" value={suite ?? ""} />

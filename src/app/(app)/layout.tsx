@@ -1,6 +1,7 @@
 import { requireSession } from "@/lib/session";
 import { accentCssVars } from "@/lib/domain/accent";
 import { TabBar } from "@/components/tab-bar";
+import { ServiceWorkerRegistration } from "@/components/service-worker";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { profile, family, settings, isParent } = await requireSession();
@@ -14,6 +15,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         côté client.
       */}
       <style dangerouslySetInnerHTML={{ __html: `:root{${accentCssVars(settings.accent_hex)}}` }} />
+
+      <ServiceWorkerRegistration />
 
       <div className="app-shell">
         <header className="app-head">

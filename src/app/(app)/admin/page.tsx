@@ -115,9 +115,12 @@ export default async function AdminPage() {
         </Link>
       </div>
 
-      <div style={{ marginTop: 8 }}>
-        <Link href="/admin/donnees" className="btn block">
-          Mes données et suppression du foyer
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
+        <Link href="/admin/reglages" className="btn">
+          Réglages
+        </Link>
+        <Link href="/admin/donnees" className="btn">
+          Mes données
         </Link>
       </div>
 

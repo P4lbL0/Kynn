@@ -1,6 +1,7 @@
 import { requireSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/(auth)/actions";
+import { NotificationSettings } from "./notifications";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Moi" };
@@ -161,6 +162,8 @@ export default async function MoiPage() {
           ))}
         </div>
       )}
+
+      <NotificationSettings clePublique={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} />
 
       <div className="group-label">Compte</div>
       <form action={signOut}>
