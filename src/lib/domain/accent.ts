@@ -18,7 +18,12 @@ const CHROMA_MIN = 0.055;
 /** Chroma maximale : au dessus, la couleur crie sur un fond monochrome. */
 const CHROMA_MAX = 0.145;
 
-const L_ACCENT_LIGHT = 0.6;
+/**
+ * 0,52 et non 0,6 : à 0,6, les teintes cyan et orange tombent dans une bande de
+ * luminance où NI le blanc NI l'encre sombre n'atteignent 4,5:1 sur l'aplat.
+ * Mesuré, pas estimé — voir `npm run test:accent`.
+ */
+const L_ACCENT_LIGHT = 0.52;
 const L_ACCENT_DARK = 0.8;
 const L_INK_LIGHT = 0.48;
 const L_INK_DARK = 0.86;
@@ -84,6 +89,35 @@ function oklchToRgb255(L: number, C: number, H: number): [number, number, number
 const toHex = (rgb: [number, number, number]) =>
   "#" + rgb.map((n) => n.toString(16).padStart(2, "0")).join("").toUpperCase();
 
+const ENCRE_CLAIRE = "#FFFFFF";
+const ENCRE_SOMBRE = "#04211D";
+
+/** Luminance relative WCAG 2.1. */
+function luminance([r, g, b]: [number, number, number]): number {
+  const [R, G, B] = [r, g, b].map((c) => toLinear(c / 255));
+  return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+}
+
+function contraste(a: [number, number, number], b: [number, number, number]): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/**
+ * Encre du texte posé sur l'aplat d'accent.
+ *
+ * Elle se mesure, elle ne se devine pas : à luminosité OKLCH égale, un cyan est
+ * bien plus clair qu'un bleu pour l'œil, et le blanc y tombait à 3,5:1 — sous
+ * le seuil WCAG du petit texte. Choisir la meilleure des deux encres est la
+ * seule règle qui tienne sur les 360 teintes (`npm run test:accent`).
+ */
+function meilleureEncre(fond: [number, number, number]): string {
+  const clair = contraste(fond, [255, 255, 255]);
+  const sombre = contraste(fond, [4, 33, 29]);
+  return clair >= sombre ? ENCRE_CLAIRE : ENCRE_SOMBRE;
+}
+
 export function isValidHex(value: string | null | undefined): value is string {
   return typeof value === "string" && /^#[0-9A-Fa-f]{6}$/.test(value.trim());
 }
@@ -100,8 +134,7 @@ export function derivePalettes(rawHex: string | null | undefined): AccentPalette
       accent: toHex(rgb),
       accentInk: toHex(oklchToRgb255(lInk, Math.min(C, 0.12), hue)),
       accentWash: `rgba(${rgb.join(",")},${washAlpha})`,
-      // Le texte posé sur l'accent suit la luminosité imposée, pas la teinte choisie.
-      onAccent: lAccent > 0.68 ? "#04211D" : "#FFFFFF",
+      onAccent: meilleureEncre(rgb),
     };
   };
 

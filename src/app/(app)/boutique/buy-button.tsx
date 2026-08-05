@@ -18,8 +18,7 @@ export function BuyButton({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 5 }}>
       <button
-        className="btn"
-        style={{ padding: "8px 15px", minHeight: 38, borderRadius: 999 }}
+        className="btn compact pill"
         disabled={pending || !affordable}
         onClick={() =>
           start(async () => {
@@ -67,7 +66,7 @@ export function BidButton({
           Ma mise
           <input
             className="input tnum"
-            style={{ marginTop: 5, minHeight: 42, fontSize: 15 }}
+            style={{ marginTop: 5, fontSize: 15 }}
             type="number"
             inputMode="numeric"
             min={minimum}
@@ -77,8 +76,7 @@ export function BidButton({
           />
         </label>
         <button
-          className="btn pri"
-          style={{ padding: "10px 16px", minHeight: 42, fontSize: 13 }}
+          className="btn pri compact"
           disabled={pending || trop || Number(points) < minimum}
           onClick={() =>
             start(async () => {
@@ -113,8 +111,7 @@ export function PotButton({ potId, max }: { potId: string; max: number }) {
   return (
     <div style={{ marginTop: 14 }}>
       <button
-        className="btn"
-        style={{ padding: "8px 15px", minHeight: 38 }}
+        className="btn compact"
         disabled={pending}
         onClick={() =>
           start(async () => {

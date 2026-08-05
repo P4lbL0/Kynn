@@ -28,14 +28,16 @@
   --glass-line: rgba(255, 255, 255, 0.9);
   --glass-shadow: 0 18px 44px rgba(10, 16, 15, 0.16), 0 2px 8px rgba(10, 16, 15, 0.06);
 
-  /* Repli si le foyer n'a pas encore de couleur : jade. accentCssVars() écrase. */
-  --accent-l: #0b9a88;
-  --accent-ink-l: #067567;
-  --accent-wash-l: rgba(11, 154, 136, 0.1);
+  /* Repli si le foyer n'a pas encore de couleur : jade. accentCssVars() écrase.
+     Ces valeurs sont la sortie exacte de derivePalettes(undefined) : un repli
+     qui ne ressemble pas au rendu réel est un piège pour la relecture. */
+  --accent-l: #007d6c;
+  --accent-ink-l: #007161;
+  --accent-wash-l: rgba(0, 125, 108, 0.1);
   --on-accent-l: #ffffff;
-  --accent-d: #3ed8c0;
-  --accent-ink-d: #7cebd9;
-  --accent-wash-d: rgba(62, 216, 192, 0.14);
+  --accent-d: #61d5c1;
+  --accent-ink-d: #76e9d4;
+  --accent-wash-d: rgba(97, 213, 193, 0.14);
   --on-accent-d: #04211d;
 
   --accent: var(--accent-l);
@@ -329,6 +331,20 @@ a { color: inherit; }
 .btn.ink { background: var(--ink); border-color: var(--ink); color: var(--page); }
 .btn.block { width: 100%; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Boutons secondaires d'action : accepter un échange, miser, verser à une
+   cagnotte. Ils doivent rester discrets à côté du contenu, mais un bouton de
+   38 px se rate au pouce. Le dessin reste petit, la cible d'appui est étendue
+   à 44 px par un calque invisible — c'est la seule façon d'avoir les deux. */
+.btn.compact {
+  position: relative;
+  min-height: 38px; padding: 8px 15px; font-size: 13px;
+}
+.btn.compact::after {
+  content: ""; position: absolute; left: 0; right: 0;
+  top: 50%; height: 44px; transform: translateY(-50%);
+}
+.btn.pill { border-radius: 999px; }
 
 /* ------------------------- Formulaires ------------------------- */
 .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }

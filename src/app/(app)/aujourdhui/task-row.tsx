@@ -21,16 +21,6 @@ export type TaskRowData = {
 
 export type Membre = { id: string; firstName: string };
 
-// Les deux actions secondaires reprennent le gabarit du bouton d'achat de la
-// boutique : même hauteur réduite, même pilule. Elles doivent rester visiblement
-// moins importantes que la coche, qui est le geste attendu.
-const secondaire = {
-  padding: "8px 13px",
-  minHeight: 38,
-  fontSize: 12.5,
-  borderRadius: 999,
-} as const;
-
 export function TaskRow({
   data,
   members = [],
@@ -129,14 +119,13 @@ export function TaskRow({
         {peutReporter || peutEchanger ? (
           <div style={{ display: "flex", gap: 7, marginTop: 9, flexWrap: "wrap" }}>
             {peutReporter ? (
-              <button className="btn" style={secondaire} onClick={reporter} disabled={pending}>
+              <button className="btn compact pill" onClick={reporter} disabled={pending}>
                 <IconClock /> Reporter
               </button>
             ) : null}
             {peutEchanger ? (
               <button
-                className="btn"
-                style={secondaire}
+                className="btn compact pill"
                 onClick={() => setSwapOpen((v) => !v)}
                 disabled={pending}
                 aria-expanded={swapOpen}
@@ -153,7 +142,7 @@ export function TaskRow({
               Proposer à
               <select
                 className="input"
-                style={{ marginTop: 5, fontSize: 14, minHeight: 42 }}
+                style={{ marginTop: 5, fontSize: 14 }}
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
               >
@@ -169,7 +158,7 @@ export function TaskRow({
               Points offerts en plus
               <input
                 className="input"
-                style={{ marginTop: 5, fontSize: 14, minHeight: 42 }}
+                style={{ marginTop: 5, fontSize: 14 }}
                 type="number"
                 min={0}
                 max={balance}
@@ -183,8 +172,8 @@ export function TaskRow({
             </label>
 
             <button
-              className="btn pri"
-              style={{ ...secondaire, alignSelf: "flex-start" }}
+              className="btn pri compact pill"
+              style={{ alignSelf: "flex-start" }}
               onClick={proposer}
               disabled={pending || !to}
             >

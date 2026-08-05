@@ -818,7 +818,11 @@ Les photos de preuve sont purgées automatiquement après `photo_retention_days`
 
 **Mobile.** Barre de navigation basse, 4 entrées maximum : Aujourd'hui, Calendrier, Boutique, Moi (la 5e, Admin, remplace Boutique chez les parents). `env(safe-area-inset-bottom)` respecté. Toute cible tactile ≥ 44 px. Aucun tableau : listes et cartes uniquement. Test obligatoire à 360 px de large.
 
-**PWA.** `display: standalone`, icônes maskable, écran d'accueil personnalisé, et un onboarding qui **impose** l'ajout à l'écran d'accueil sur iOS (sans quoi il n'y a pas de notification). Service worker : cache applicatif, file d'attente hors ligne pour la déclaration de tâche faite, jamais de mise en cache des données de points.
+**PWA.** `display: standalone`, icônes maskable, écran d'accueil personnalisé, et un onboarding qui **impose** l'ajout à l'écran d'accueil sur iOS (sans quoi il n'y a pas de notification). Service worker : notifications, et repli hors ligne sur une page d'attente. **Aucune mise en cache des pages de l'application** — ni les points, ni les tâches, ni le calendrier : l'appareil est souvent partagé dans une fratrie, et un cache de pages personnelles survit à la déconnexion. La file d'attente hors ligne pour la déclaration de tâche reste à faire, et supposera de résoudre cette question d'abord.
+
+**Accent paramétrable, et sa preuve.** Le foyer choisit une teinte brute (`family_settings.accent_hex`, réglage dans `/admin/reglages`) ; l'application en dérive huit variables CSS en OKLCH, jamais stockées. La luminosité est imposée — **0,52** en thème clair, 0,8 en sombre — et la chroma bornée à [0,055 ; 0,145]. L'encre posée sur l'aplat n'est pas déduite de cette luminosité mais **mesurée** : on garde celle des deux qui contraste le mieux.
+
+Ces deux règles ne sont pas des intuitions. `npm run test:accent` vérifie 366 teintes × 2 thèmes contre WCAG 2.1 : 4,5:1 pour le texte sur bouton plein et pour l'encre d'accent sur fond, 3:1 pour l'aplat. Le pire cas tient à 4,71:1. C'est ce test qui a montré que la valeur d'origine (0,6, encre choisie par seuil) laissait les cyans et les oranges à **3,5:1** — sous le seuil, sur le bouton principal de l'application.
 
 ---
 
@@ -891,6 +895,7 @@ Règle : une migration par sujet, jamais de modification d'un fichier déjà app
 | `tests/db/cleanup.sql` | purge des jeux de test |
 | `tests/e2e/parcours.mjs` | parcours applicatif complet avec de vraies sessions : 29 contrôles |
 | `tests/e2e/push.mjs` | déchiffrement réel du message poussé, signature VAPID vérifiée : 12 contrôles |
+| `tests/e2e/accent.mjs` | contraste WCAG de l'accent paramétrable, 366 teintes × 2 thèmes |
 | `tests/e2e/http.mjs` | rendu des pages publiques et garde des routes protégées : 14 contrôles |
 
 Les tests SQL simulent de vrais jetons en posant `request.jwt.claims`, exactement comme le fait PostgREST. Le parcours `parcours.mjs` va plus loin : il utilise de véritables sessions Supabase et exerce autant ce qui doit réussir que **ce qui doit échouer** — un enfant qui tente de valider, de s'attribuer des points, de créer une tâche, de lire le grand livre d'un autre, ou un foyer qui tente de voir les données d'un autre.

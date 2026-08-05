@@ -344,8 +344,7 @@ export function AuctionClose({ auctionId, best }: { auctionId: string; best: num
   return (
     <div style={{ marginTop: 11 }}>
       <button
-        className="btn"
-        style={{ padding: "8px 14px", minHeight: 40, fontSize: 13 }}
+        className="btn compact"
         disabled={pending}
         onClick={() =>
           start(async () => {
@@ -370,8 +369,7 @@ export function RewardToggle({ rewardId, active }: { rewardId: string; active: b
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
       <button
-        className="btn"
-        style={{ padding: "7px 13px", minHeight: 38, fontSize: 12.5, borderRadius: 999 }}
+        className="btn compact pill"
         disabled={pending}
         onClick={() =>
           start(async () => {
@@ -407,8 +405,7 @@ export function PotActions({
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {achieved ? (
           <button
-            className="btn pri"
-            style={{ padding: "8px 14px", minHeight: 40, fontSize: 13 }}
+            className="btn pri compact"
             disabled={pending}
             onClick={() =>
               start(async () => {
@@ -422,8 +419,7 @@ export function PotActions({
         ) : null}
 
         <button
-          className="btn"
-          style={{ padding: "8px 14px", minHeight: 40, fontSize: 13 }}
+          className="btn compact"
           disabled={pending}
           onClick={() => setConfirmation((v) => !v)}
         >
@@ -440,11 +436,8 @@ export function PotActions({
               : "Rien n'a encore été versé."}
           </div>
           <button
-            className="btn"
+            className="btn compact"
             style={{
-              padding: "8px 14px",
-              minHeight: 40,
-              fontSize: 13,
               marginTop: 10,
               color: "var(--danger)",
               borderColor: "color-mix(in oklab, var(--danger) 40%, transparent)",

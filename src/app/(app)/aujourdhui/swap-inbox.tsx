@@ -61,16 +61,14 @@ function Proposition({ data }: { data: PropositionData }) {
 
       <div style={{ display: "flex", gap: 8, marginTop: 11, flexWrap: "wrap" }}>
         <button
-          className="btn pri"
-          style={{ padding: "8px 15px", minHeight: 40, fontSize: 13 }}
+          className="btn pri compact"
           onClick={() => repondre(true)}
           disabled={pending}
         >
           {pending ? "…" : "Accepter"}
         </button>
         <button
-          className="btn"
-          style={{ padding: "8px 15px", minHeight: 40, fontSize: 13 }}
+          className="btn compact"
           onClick={() => repondre(false)}
           disabled={pending}
         >

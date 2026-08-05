@@ -15,6 +15,7 @@
     "test:db": "node scripts/sql.mjs --file tests/db/rotation.sql && node scripts/sql.mjs --file tests/db/points.sql && node scripts/sql.mjs --file tests/db/effets.sql && node scripts/sql.mjs --file tests/db/cagnottes.sql && node scripts/sql.mjs --file tests/db/encheres.sql && node scripts/sql.mjs --file tests/db/rgpd.sql && node scripts/sql.mjs --file tests/db/purge.sql && node scripts/sql.mjs --file tests/db/cleanup.sql",
     "test:e2e": "node tests/e2e/parcours.mjs",
     "test:push": "node --conditions=react-server tests/e2e/push.mjs",
+    "test:accent": "node tests/e2e/accent.mjs",
     "test:http": "node tests/e2e/http.mjs"
   },
   "dependencies": {

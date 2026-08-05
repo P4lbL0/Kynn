@@ -232,14 +232,16 @@ plusieurs mois — les morts sont déjà supprimés au premier 404 ou 410.
   5 août, avec le nom du foyer, l'enveloppe mensuelle, la prime de remplacement
   et la rétention des photos). Elle était stockée et appliquée depuis la
   migration 0022, mais aucun écran ne permettait de la changer.
-- Parcourir l'application au clavier seul : les cibles de 44 px sont respectées,
-  le focus visible existe, mais rien n'a été audité sérieusement. Les boutons
-  secondaires ajoutés au lot A (« Reporter », « Échanger », mises, actions de
-  cagnotte) descendent à 38-40 px, repris du bouton d'achat existant : à trancher,
-  soit on remonte tout à 44, soit on assume et on le documente.
-- Vérifier les contrastes de l'accent paramétrable dans ses valeurs extrêmes.
-  Le calcul OKLCH borne déjà la saturation (`src/lib/domain/accent.ts`), mais
-  aucun test ne le prouve.
+- ~~Cibles tactiles des boutons secondaires~~ — **fait**. Classe `.btn.compact`
+  (+ `.pill`) : le dessin reste à 38 px, la cible d'appui est étendue à 44 px par
+  un calque `::after`. Les onze boutons qui portaient un `minHeight` en style
+  en ligne l'utilisent, les champs redescendus à 42 px sont revenus à 46.
+- ~~Contrastes de l'accent~~ — **fait, et il y avait un vrai défaut**. Voir
+  `ARCHITECTURE.md` §10 : la luminosité claire passe de 0,6 à 0,52 et l'encre du
+  bouton est mesurée plutôt que déduite. `npm run test:accent` le prouve sur 366
+  teintes.
+- Parcourir l'application au clavier seul : le focus visible existe, mais rien
+  n'a été audité sérieusement. C'est le principal reste de ce lot.
 - États vides et états de chargement : plusieurs pages n'en ont pas.
 - Étendre `tests/e2e/parcours.mjs` au lot A. Les tests SQL couvrent le domaine
   (`effets`, `cagnottes`, `encheres`, `rgpd`, 57 contrôles), mais aucun parcours
