@@ -1121,6 +1121,36 @@ export type Database = {
           },
         ]
       }
+      storage_purge_queue: {
+        Row: {
+          attempts: number
+          bucket: string
+          deleted_at: string | null
+          id: number
+          last_error: string | null
+          path: string
+          requested_at: string
+        }
+        Insert: {
+          attempts?: number
+          bucket: string
+          deleted_at?: string | null
+          id?: never
+          last_error?: string | null
+          path: string
+          requested_at?: string
+        }
+        Update: {
+          attempts?: number
+          bucket?: string
+          deleted_at?: string | null
+          id?: never
+          last_error?: string | null
+          path?: string
+          requested_at?: string
+        }
+        Relationships: []
+      }
       swap_requests: {
         Row: {
           created_at: string
@@ -1288,6 +1318,7 @@ export type Database = {
           completed_at: string | null
           completed_by: string | null
           created_at: string
+          deferred_at: string | null
           due_at: string | null
           family_id: string
           group_key: string | null
@@ -1310,6 +1341,7 @@ export type Database = {
           completed_at?: string | null
           completed_by?: string | null
           created_at?: string
+          deferred_at?: string | null
           due_at?: string | null
           family_id: string
           group_key?: string | null
@@ -1332,6 +1364,7 @@ export type Database = {
           completed_at?: string | null
           completed_by?: string | null
           created_at?: string
+          deferred_at?: string | null
           due_at?: string | null
           family_id?: string
           group_key?: string | null
@@ -1641,6 +1674,7 @@ export type Database = {
       }
     }
     Functions: {
+      ack_storage_purge: { Args: { p_ids: number[] }; Returns: number }
       add_member: {
         Args: {
           p_birth_date?: string
@@ -1682,6 +1716,7 @@ export type Database = {
           completed_at: string | null
           completed_by: string | null
           created_at: string
+          deferred_at: string | null
           due_at: string | null
           family_id: string
           group_key: string | null
@@ -1705,6 +1740,14 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      claim_storage_purge: {
+        Args: { p_limit?: number }
+        Returns: {
+          bucket: string
+          id: number
+          path: string
+        }[]
+      }
       complete_occurrence: {
         Args: { p_occurrence_id: string; p_photo_path?: string }
         Returns: {
@@ -1713,6 +1756,7 @@ export type Database = {
           completed_at: string | null
           completed_by: string | null
           created_at: string
+          deferred_at: string | null
           due_at: string | null
           family_id: string
           group_key: string | null
@@ -1831,6 +1875,42 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      defer_occurrence: {
+        Args: { p_occurrence_id: string }
+        Returns: {
+          assignee_id: string | null
+          claimed_by: string | null
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          deferred_at: string | null
+          due_at: string | null
+          family_id: string
+          group_key: string | null
+          id: string
+          original_assignee_id: string | null
+          photo_expires_on: string | null
+          photo_path: string | null
+          points_awarded: number | null
+          quality: Database["public"]["Enums"]["occurrence_quality"] | null
+          rejection_reason: string | null
+          scheduled_for: string
+          status: Database["public"]["Enums"]["occurrence_status"]
+          task_id: string
+          validated_at: string | null
+          validated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "task_occurrences"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      fail_storage_purge: {
+        Args: { p_error: string; p_ids: number[] }
+        Returns: number
+      }
       family_members_for_code: {
         Args: { p_code: string }
         Returns: {
@@ -1878,6 +1958,7 @@ export type Database = {
           completed_at: string | null
           completed_by: string | null
           created_at: string
+          deferred_at: string | null
           due_at: string | null
           family_id: string
           group_key: string | null
@@ -1939,6 +2020,7 @@ export type Database = {
           completed_at: string | null
           completed_by: string | null
           created_at: string
+          deferred_at: string | null
           due_at: string | null
           family_id: string
           group_key: string | null

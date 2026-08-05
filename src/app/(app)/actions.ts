@@ -38,6 +38,51 @@ export async function claimOccurrence(occurrenceId: string): Promise<Result> {
   return { ok: "Tâche prise." };
 }
 
+export async function deferOccurrence(occurrenceId: string): Promise<Result> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("defer_occurrence", { p_occurrence_id: occurrenceId });
+  if (error) return fail(error.message);
+
+  // La tâche quitte la journée : le calendrier doit suivre.
+  revalidatePath("/aujourdhui");
+  revalidatePath("/calendrier");
+  revalidatePath("/moi");
+  return { ok: "Reportée à demain." };
+}
+
+export async function createSwap(
+  occurrenceId: string,
+  toProfile: string,
+  offerPoints = 0,
+  message?: string,
+): Promise<Result> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_swap", {
+    p_occurrence_id: occurrenceId,
+    p_to_profile: toProfile,
+    p_offer_points: offerPoints,
+    p_message: message || undefined,
+  });
+  if (error) return fail(error.message);
+
+  revalidatePath("/aujourdhui");
+  return { ok: "Proposition envoyée." };
+}
+
+export async function respondSwap(swapId: string, accept: boolean): Promise<Result> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("respond_swap", {
+    p_swap_id: swapId,
+    p_accept: accept,
+  });
+  if (error) return fail(error.message);
+
+  revalidatePath("/aujourdhui");
+  revalidatePath("/calendrier");
+  revalidatePath("/moi");
+  return { ok: accept ? "Échange accepté." : "Proposition refusée." };
+}
+
 export async function validateOccurrence(
   occurrenceId: string,
   quality: "good" | "partial" = "good",

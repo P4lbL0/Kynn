@@ -1,6 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -39,17 +38,13 @@ export async function GET(request: Request) {
   }
 
   const admin = createAdminClient();
-  // Les types Supabase sont générés depuis la base : les trois RPC de la
-  // migration 0027 n'y figureront qu'après `npm run db:types`. Le client non
-  // typé est cantonné à ce fichier.
-  const db = admin as unknown as SupabaseClient;
 
-  const { data, error } = await db.rpc("claim_storage_purge", { p_limit: LOT });
+  const { data, error } = await admin.rpc("claim_storage_purge", { p_limit: LOT });
   if (error) {
     return NextResponse.json({ erreur: error.message }, { status: 500 });
   }
 
-  const lot = (data ?? []) as { id: number; bucket: string; path: string }[];
+  const lot = data ?? [];
   if (lot.length === 0) {
     return NextResponse.json({ etat: "ok", reserves: 0, supprimes: 0, echecs: 0 });
   }
@@ -80,10 +75,10 @@ export async function GET(request: Request) {
   }
 
   if (supprimes.length > 0) {
-    await db.rpc("ack_storage_purge", { p_ids: supprimes });
+    await admin.rpc("ack_storage_purge", { p_ids: supprimes });
   }
   for (const echec of echecs) {
-    await db.rpc("fail_storage_purge", { p_ids: echec.ids, p_error: echec.message });
+    await admin.rpc("fail_storage_purge", { p_ids: echec.ids, p_error: echec.message });
   }
 
   return NextResponse.json({

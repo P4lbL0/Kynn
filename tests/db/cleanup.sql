@@ -4,7 +4,8 @@
 delete from public.families
  where id in (
    'f0000000-0000-4000-8000-000000000001',
-   'f0000000-0000-4000-8000-000000000002'
+   'f0000000-0000-4000-8000-000000000002',
+   'f0000000-0000-4000-8000-000000000003'
  );
 
 delete from auth.users where email like 'test-kynn-%';

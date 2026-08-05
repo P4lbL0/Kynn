@@ -3,6 +3,10 @@
 > Document à donner tel quel à une session de travail. Il décrit l'état réel du
 > dépôt au 4 août 2026, ce qui manque, et comment s'y prendre. Tout ce qui est
 > affirmé ici a été vérifié dans le code, pas déduit de la documentation.
+>
+> **Mise à jour du 5 août 2026 :** les lots **B1** et **A1** sont faits (migrations
+> 0027 à 0029, `tests/db/effets.sql`, interface `/aujourdhui`). Il reste une action
+> manuelle sur Vercel, décrite en fin de §B1. Le reste du document est inchangé.
 
 ---
 
@@ -40,7 +44,7 @@ tests/e2e/          parcours applicatif et contrôles HTTP
    rôle **en première ligne**. Aucune RPC ne fait confiance à un paramètre
    d'appartenance transmis par le client. Patron dans `ARCHITECTURE.md` §8.2.
 3. **Une migration n'est jamais modifiée après coup.** On en ajoute une. La
-   prochaine est `supabase/migrations/20260804122800_<sujet>.sql`, avec en
+   prochaine est `supabase/migrations/20260804123000_<sujet>.sql`, avec en
    en-tête le pourquoi et une ligne `-- Down :`.
 4. **Après une migration :** `npm run db:push`, puis `npm run db:types` pour
    régénérer `src/lib/types/database.ts`.
@@ -71,62 +75,56 @@ est l'effondrement de l'économie : trop de points gagnés, rien pour les
 dépenser, la boutique perd son sens et l'application avec. `ARCHITECTURE.md` §6
 pose trois garde-fous — **aucun des trois n'est implémenté côté application.**
 
-### A1. Trois effets vendus qui ne font rien *(à corriger en premier)*
+### A1. Trois effets vendus qui ne font rien — ✅ FAIT (migrations 0028 et 0029)
 
-Vérifié dans le code : `app.seed_default_content()` vend « Report de 24 heures »
-à 30 points et « Jeton d'échange » à 40 points. L'achat crée bien une ligne dans
-`active_effects`… que **personne ne consomme jamais**. L'enfant paie, l'effet
-s'affiche dans « Effets actifs » sur `/moi`, et il y restera pour toujours.
+| Effet | État |
+|---|---|
+| `chore_pass` | implémenté dans le moteur |
+| `double_points` | implémenté à la validation |
+| `streak_shield` | implémenté au calcul de série |
+| `defer` | RPC `defer_occurrence()` + bouton « Reporter » sur `/aujourdhui` |
+| `swap_token` | exigé par `create_swap`, débité par `respond_swap` à l'acceptation, interface complète |
+| `inspection_immunity` | implémenté à la validation, vendu 60 points, rattrapage des foyers existants |
+| `first_pick` | **non implémenté**, et documenté comme tel dans `ARCHITECTURE.md` §7 |
 
-| Effet | État réel | À faire |
-|---|---|---|
-| `chore_pass` | Implémenté dans le moteur | rien |
-| `double_points` | Implémenté à la validation | rien |
-| `streak_shield` | Implémenté au calcul de série | rien |
-| `defer` | **Vendu, jamais consommé** | RPC + interface |
-| `swap_token` | **Vendu, jamais consommé** | brancher sur `create_swap` + interface |
-| `inspection_immunity` | Existe dans l'enum uniquement | trancher : implémenter ou retirer |
-| `first_pick` | Existe dans l'enum uniquement | trancher : implémenter ou retirer |
+Décisions prises, pour mémoire :
 
-**Comment faire pour `defer`.** Nouvelle RPC
-`public.defer_occurrence(p_occurrence_id uuid)` dans la migration 0028 :
+- **le jeton d'échange est exigé à la proposition mais débité seulement si
+  l'autre accepte.** Un refus ou une expiration ne coûte rien : faire payer un
+  enfant pour un refus qu'il ne contrôle pas est le meilleur moyen qu'il cesse
+  d'acheter ;
+- **l'immunité ne se dépense que si elle change le résultat**, c'est-à-dire sur
+  une validation « à moitié ». Elle ne rattrape jamais un refus : une tâche
+  bâclée reste à refaire ;
+- **`first_pick` reste dans l'enum.** PostgreSQL ne sait pas retirer une valeur
+  d'enum sans recréer le type et convertir `active_effects.type` et
+  `rewards.effect`. Le document conseillait de le retirer ; le coût réel ne le
+  justifie pas. La ligne fausse a été corrigée là où elle nuisait, dans §7.
 
-- vérifier que l'occurrence appartient au foyer courant et est assignée à
-  `auth.uid()`, et que son statut est `pending` ou `claimed` ;
-- consommer un effet : `select … from active_effects where profile_id = auth.uid()
-  and type = 'defer' and consumed_at is null` — décrémenter `remaining`, poser
-  `consumed_at` quand il tombe à zéro. Regarder comment `app.transfer_occurrence()`
-  consomme un `chore_pass`, et faire pareil ;
-- repousser `due_at` de 24 heures et `scheduled_for` du jour suivant ;
-- **une seule fois par occurrence** : sinon un enfant enchaîne les reports.
-  Ajouter une colonne `deferred_at timestamptz` sur `task_occurrences` et refuser
-  si elle est déjà remplie ;
-- écrire au journal d'audit, notifier les parents via `app.notify()` ;
-- attention à la rotation : repousser une occurrence ne doit pas décaler le
-  curseur de rotation. Vérifier avec `tests/db/rotation.sql` que la séquence
-  A/B/C reste intacte après un report.
+Le report ne touche ni le registre d'équité ni le curseur de rotation : l'occurrence
+reste assignée à la même personne. `tests/db/effets.sql` le vérifie explicitement,
+avec seize autres contrôles, et tourne désormais dans `npm run test:db`.
 
-Interface : un bouton « Reporter » dans `src/app/(app)/aujourdhui/task-row.tsx`,
-visible seulement si l'enfant détient un effet `defer` disponible. La page
-`aujourdhui/page.tsx` doit donc aussi lire `active_effects`.
+**Reste ouvert sur ce lot :** aucune interface ne permet encore à un parent de
+créer une récompense, donc les effets ne sont achetables que via le contenu
+d'amorçage. C'est ce qui a obligé à modifier `app.seed_default_content()` pour
+vendre l'immunité. Une page de gestion de la boutique dans l'espace parent
+réglerait ce point une fois pour toutes — à traiter avec A5.
 
-**Comment faire pour `swap_token`.** Les RPC `create_swap` et `respond_swap`
-existent et sont correctes, mais **aucune page ne les appelle** et `create_swap`
-ne vérifie aucun jeton. Deux décisions à prendre, puis coder :
+**Où c'est codé.** RPC `public.defer_occurrence()`, helpers
+`app.effect_available()` et `app.consume_effect()`, colonne
+`task_occurrences.deferred_at` : migration 0028. Correctif du transtypage de
+`respond_swap` : migration 0029 — la 0028 était repartie du texte de la 0016 et
+avait effacé le correctif de la 0026. **Leçon à retenir avant toute reprise de
+fonction : repartir de la dernière définition appliquée, pas de celle qui porte
+le commentaire d'origine.**
 
-- l'échange doit-il coûter un `swap_token`, ou rester gratuit avec une offre en
-  points facultative (`p_offer_points`, déjà géré) ? Si le jeton devient
-  obligatoire, ajouter la consommation en tête de `create_swap` **dans une
-  nouvelle migration**, pas en modifiant la 0016 ;
-- l'interface manque entièrement : proposer un échange depuis une rangée de
-  tâche, et une file « propositions reçues » sur `/aujourdhui` avec accepter /
-  refuser appelant `respond_swap`. Le job cron `kynn-expire-swaps` périme déjà
-  les propositions sans réponse, ne pas le refaire.
-
-**Pour `inspection_immunity` et `first_pick` :** ils ne sont ni vendus ni
-implémentés. Le plus honnête est de les retirer de l'enum et du tableau §7 tant
-qu'ils ne sont pas construits — un enum ne coûte rien à rallonger plus tard,
-alors qu'une ligne de documentation fausse coûte du temps à chaque lecture.
+Interface : bouton « Reporter » et formulaire d'échange dans
+`src/app/(app)/aujourdhui/task-row.tsx`, file des propositions reçues dans
+`swap-inbox.tsx`, lectures de `active_effects` et `swap_requests` dans
+`aujourdhui/page.tsx`, trois actions serveur dans `(app)/actions.ts`. Le job cron
+`kynn-expire-swaps` périmait déjà les propositions sans réponse, il n'a pas été
+touché.
 
 ### A2. Le calibrage automatique n'existe pas
 
@@ -137,7 +135,7 @@ l'offrir »*. **La vue n'existe pas** — la base n'a que trois vues :
 
 À faire :
 
-1. créer la vue dans la migration 0028, sur le modèle donné au §6a (points
+1. créer la vue dans la prochaine migration, sur le modèle donné au §6a (points
    validés sur 28 jours glissants, par profil et par foyer). **Impératif :
    `with (security_invoker = on)`**, comme les trois vues existantes
    (`rotation_debts`, `profile_balances`, `pot_progress`) — sans cette option, la
@@ -165,7 +163,7 @@ son enveloppe sans que l'application l'en empêche.
 Troisième puits de points du §6c. Rien n'est construit : ni table, ni RPC, ni
 interface. Seul le motif `'auction'` existe dans l'enum des transactions.
 
-À construire dans la migration 0028 :
+À construire dans une nouvelle migration :
 
 - table `auctions` (foyer, récompense, ouverture, clôture, statut) et
   `auction_bids` (enchère, profil, montant, horodatage) ;
@@ -225,29 +223,24 @@ seule transaction Postgres**, avec un plafond mensuel par enfant.
 
 ## LOT B — Ce qui bloque une mise en ligne publique *(priorité 2)*
 
-### B1. La migration 0027 n'est pas appliquée
+### B1. La migration 0027 — ✅ FAIT côté code, une action reste sur Vercel
 
-`supabase/migrations/20260804122700_storage_purge.sql` est écrite et testée
-(rejouée dans une transaction annulée sur la base réelle, `tests/db/purge.sql`
-passe), **mais pas poussée**. Elle fait exister la file de suppression des
-fichiers Storage : sans elle, les photos de preuve expirées restent dans le
-bucket pour toujours, alors que la politique de confidentialité promet leur
-suppression sous 24 heures.
+`supabase/migrations/20260804122700_storage_purge.sql` est appliquée sur la base
+réelle, les types sont régénérés, `npm run test:db` passe (la file de purge
+contient bien les deux fichiers du scénario de test), et le cast
+`as unknown as SupabaseClient` a disparu de
+`src/app/api/cron/purge-photos/route.ts` : le client typé suffit désormais.
 
-À faire, dans l'ordre :
+**Ce qui reste, et qui ne peut pas se faire depuis le dépôt :**
 
-```bash
-npm run db:push          # applique 0027
-npm run db:types         # régénère les types
-npm run test:db          # rotation, points, purge, nettoyage
-```
+1. renseigner `CRON_SECRET` dans les variables d'environnement Vercel — la valeur
+   est déjà dans `.env.local`. Sans elle, la route répond 503 et aucune photo
+   n'est supprimée ;
+2. vérifier dans le tableau de bord Vercel que le cron déclaré dans
+   `vercel.json` apparaît bien.
 
-Puis renseigner `CRON_SECRET` dans les variables d'environnement Vercel (la
-valeur est déjà dans `.env.local`), et vérifier que le cron déclaré dans
-`vercel.json` apparaît bien dans le tableau de bord. Enfin, dans
-`src/app/api/cron/purge-photos/route.ts`, supprimer le cast
-`as unknown as SupabaseClient` devenu inutile une fois les types régénérés — le
-commentaire au-dessus explique pourquoi il est là.
+Tant que le point 1 n'est pas fait, la politique de confidentialité promet une
+suppression sous 24 heures qui n'a pas lieu. C'est la dernière marche.
 
 ### B2. La confirmation d'e-mail est désactivée
 
@@ -333,16 +326,14 @@ correspondante.
 
 ## Ordre recommandé
 
-1. **B1** — pousser la migration 0027 : dix minutes, et la promesse RGPD devient vraie.
-2. **A1** — les trois effets vendus qui ne font rien. C'est le seul endroit où un
-   enfant peut aujourd'hui payer pour rien : c'est un bug de confiance, pas un
-   manque de fonctionnalité.
-3. **A5, A2, A3** — cagnotte gérable, calibrage, enveloppe. L'économie tient
-   debout.
-4. **A4** — l'enchère, qui est le régulateur d'inflation.
-5. **B4, B5, B6** — icônes, partage, indexation. Peu de travail, effet immédiat.
-6. **B2, B3** — confirmation d'e-mail et outillage RGPD, avant toute ouverture.
-7. **Lot C**, puis **lot D**.
+1. ~~**B1**~~ et ~~**A1**~~ — faits le 5 août 2026. Il ne reste que `CRON_SECRET`
+   à poser sur Vercel, voir §B1.
+2. **A5, A2, A3** — cagnotte gérable, calibrage, enveloppe. L'économie tient
+   debout. À traiter avec la page de gestion de la boutique manquante (voir A1).
+3. **A4** — l'enchère, qui est le régulateur d'inflation.
+4. **B4, B5, B6** — icônes, partage, indexation. Peu de travail, effet immédiat.
+5. **B2, B3** — confirmation d'e-mail et outillage RGPD, avant toute ouverture.
+6. **Lot C**, puis **lot D**.
 
 ## Ce qu'il ne faut pas faire
 

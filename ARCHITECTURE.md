@@ -625,17 +625,23 @@ group by 1,2;
 
 ## 7. Effets in-app
 
-| Effet | Config | Moment d'application |
-|---|---|---|
-| `chore_pass` | `{ task_id, occurrences: 9 }` | à la génération : saute l'assigné, écrit au registre, prime au remplaçant |
-| `double_points` | `{ multiplier: 2, duration_days: 1 }` | à la validation : multiplie `points_awarded` |
-| `streak_shield` | `{ uses: 1 }` | au calcul de série : absorbe une rupture |
-| `defer` | `{ hours: 24 }` | repousse `due_at` d'une occurrence, une seule fois |
-| `swap_token` | `{ uses: 1 }` | ouvre un `swap_requests`, exige l'accord du destinataire |
-| `inspection_immunity` | `{ uses: 1 }` | force `quality = 'good'` à la validation |
-| `first_pick` | `{ week }` | priorité sur le choix des tâches ouvertes de la semaine |
+| Effet | Config | Moment d'application | État |
+|---|---|---|---|
+| `chore_pass` | `{ task_id, occurrences: 9 }` | à la génération : saute l'assigné, écrit au registre, prime au remplaçant | fait |
+| `double_points` | `{ multiplier: 2, duration_days: 1 }` | à la validation : multiplie `points_awarded` | fait |
+| `streak_shield` | `{ uses: 1 }` | au calcul de série : absorbe une rupture | fait |
+| `defer` | `{ uses: 1 }` | `defer_occurrence()` : décale `scheduled_for` d'un jour et `due_at` de 24 h, une seule fois par occurrence (`deferred_at`) | fait (0028) |
+| `swap_token` | `{ uses: 1 }` | `create_swap()` exige le jeton, `respond_swap()` le débite **seulement si l'échange est accepté** | fait (0028) |
+| `inspection_immunity` | `{ uses: 1 }` | à la validation : remonte `quality = 'partial'` en `'good'`. Ne se dépense que si elle change le résultat, et ne rattrape jamais un refus | fait (0028) |
+| `first_pick` | `{ week }` | priorité sur le choix des tâches ouvertes de la semaine | **non implémenté** |
 
-Tous les effets qui déplacent une charge (`chore_pass`, `swap_token`) **doivent** passer par `app.transfer_occurrence()`, qui écrit au registre d'équité et crédite la prime. Aucun chemin alternatif dans le code.
+`first_pick` existe dans l'enum `effect_type` mais n'est ni vendu, ni lu par une ligne de code. La valeur est conservée parce que PostgreSQL ne sait pas retirer une valeur d'enum sans recréer le type et convertir `active_effects.type` et `rewards.effect` — un coût réel pour un gain cosmétique. À implémenter ou à retirer lors d'une refonte du type, pas avant.
+
+Deux effets sont débités en différé plutôt qu'à l'usage apparent, et c'est délibéré : le jeton d'échange n'est perdu que si la proposition aboutit, l'immunité seulement si elle rattrape quelque chose. Un enfant qui perd un jeton payé sur un refus qu'il ne contrôle pas cesse d'acheter, et la boutique meurt.
+
+Tous les effets qui déplacent une charge (`chore_pass`, `swap_token`) **doivent** passer par `app.transfer_occurrence()`, qui écrit au registre d'équité et crédite la prime. Aucun chemin alternatif dans le code. Le report, lui, ne déplace rien : l'occurrence reste assignée à la même personne, aucune dette ne naît et le curseur de rotation n'est pas touché.
+
+La disponibilité et la consommation passent par `app.effect_available()` et `app.consume_effect()` (migration 0028), qui verrouillent la ligne avant de décrémenter. Tout nouvel effet doit les réutiliser plutôt que recopier le motif.
 
 ---
 
