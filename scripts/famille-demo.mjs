@@ -30,12 +30,15 @@ const ANON = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const SECRET = env.SUPABASE_SERVICE_ROLE_KEY;
 const PEPPER = env.MEMBER_PIN_PEPPER;
 const DOMAIN = env.MEMBER_EMAIL_DOMAIN || "members.kynn.app";
+// Le foyer de démo vit en production : son mot de passe ne doit pas être dans le dépôt.
+const MOT_DE_PASSE_PARENT = env.DEMO_PARENT_PASSWORD;
 
 for (const [nom, valeur] of Object.entries({
   NEXT_PUBLIC_SUPABASE_URL: URL_,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: ANON,
   SUPABASE_SERVICE_ROLE_KEY: SECRET,
   MEMBER_PIN_PEPPER: PEPPER,
+  DEMO_PARENT_PASSWORD: MOT_DE_PASSE_PARENT,
 })) {
   if (!valeur) {
     console.error(`${nom} manquante dans .env.local`);
@@ -52,7 +55,6 @@ const memberEmail = (id) => `m-${id}@${DOMAIN}`;
 /* ------------------------------------------------------- la famille voulue */
 
 const FOYER = "Foyer Démo";
-const MOT_DE_PASSE_PARENT = "DemoKynn2026!";
 
 const PAPA = { prenom: "Marc", email: "papa.demo@kynn-demo.local" };
 const MAMAN = { prenom: "Claire", pin: "220220" };
